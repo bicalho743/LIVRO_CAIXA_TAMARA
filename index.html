@@ -4478,7 +4478,7 @@
     const nomeFat=k=>"Fatura de "+rotuloMes(k);
     const ff=dados.faturaFechada, fa=dados.faturaAberta;
     const oficialFechada=k=>ff&&ff.total!=null&&ff.fechadaEm&&fatDe(somaDiaISO(ff.fechadaEm,-1))===k?ff:null;
-    const views=[["aberta","Fatura aberta"],["fechada","Fatura fechada"],["cat","Por categoria"]];
+    const views=[["aberta","Fatura aberta"],["fechada","Faturas fechadas"],["cat","Por categoria"]];
     if(!views.some(v=>v[0]===ui.view)) ui.view="aberta";
     $("#abas").innerHTML='<div class="periodo"><span class="sub" style="margin:0"><b>Cartão de crédito.</b> Compras separadas por fatura, pelo dia do fechamento.</span></div><div class="vistas" role="tablist">'+views.map(v=>'<button role="tab" data-view="'+v[0]+'" class="'+(ui.view===v[0]?"on":"")+'" aria-selected="'+(ui.view===v[0])+'">'+v[1]+'</button>').join("")+'</div>';
 
@@ -4487,7 +4487,8 @@
     let subA = fA ? (dias(fA)>1?'fecha em '+dm(fA)+' · faltam '+dias(fA)+' dias':dias(fA)===1?'fecha amanhã ('+dm(fA)+')':'fecha hoje') : 'informe o dia do fechamento';
     if(fa&&fa.pendente&&fatDe(fa.atualizadoEm||hoje)===kAberta) subA+=' · + R$ '+brl(fa.pendente)+' em processamento';
     const LF=lista(kFechada), of=oficialFechada(kFechada), tF=of?of.total:total(LF), vF=venceEm(kFechada)||(of&&of.vencimento)||"";
-    const subF=(vF?(vF<hoje?'venceu em ':'vence em ')+dm(vF):'')+(of?' · total do banco':LF.length?' · soma das compras':'');
+    const fF=fechaEm(kFechada);
+    const subF=(fF?'fechou em '+dm(fF)+' · ':'')+(vF?(vF<hoje?'venceu em ':'vence em ')+dm(vF):'')+(of?' · total do banco':LF.length?' · soma das compras':'');
     const ult6=fechadas.slice(0,6), media=ult6.length?ult6.reduce((s,k)=>s+total(lista(k)),0)/ult6.length:0;
     const tFut=futuras.reduce((s,k)=>s+total(lista(k)),0);
     let h='<div class="ir-wrap" style="max-width:1100px">'+
@@ -4537,10 +4538,17 @@
       const opcoes=fechadas.length?fechadas:[kFechada];
       const k=opcoes.includes(ui.ccFat)?ui.ccFat:opcoes[0];
       const o=oficialFechada(k), soma=total(lista(k)), vk=venceEm(k)||(o&&o.vencimento)||"";
-      h+='<div class="filtros" style="margin-bottom:10px"><select data-ccfat="1">'+opcoes.map(x=>opt(x,nomeFat(x),x===k)).join("")+'</select></div>'+
-        blocoFatura(k,nomeFat(k),'<p class="sub" style="margin:0">Soma das compras: <b>R$ '+brl(soma)+'</b>'+
-          (o?' · total cobrado pelo banco: <b>R$ '+brl(o.total)+'</b>'+(Math.abs(o.total-soma)>=0.05?' (diferença de R$ '+brl(o.total-soma)+': juros, IOF, anuidade ou saldo anterior)':''):'')+
-          (vk?' · '+(vk<hoje?'venceu em ':'vence em ')+dm(vk):'')+'.</p>');
+      const dmy=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(2,4):"—";
+      const deAte=x=>fecha?dm(fechaEm(somaMes(x,-1)))+" a "+dm(somaDiaISO(fechaEm(x),-1)):"mês "+abrevMes(x);
+      const linhaHist=(x,tag)=>{ const ox=oficialFechada(x), vx=venceEm(x)||(ox&&ox.vencimento)||"", sel=(x===k&&!tag);
+        return '<tr data-ccfatk="'+x+'" style="cursor:pointer'+(sel?';background:var(--ac-bg)':'')+'" title="Ver esta fatura"><td><b>'+esc(cap(rotuloMes(x)))+'</b>'+(tag?' <small class="sub">('+tag+')</small>':'')+'</td>'+
+          '<td style="white-space:nowrap">'+deAte(x)+'</td><td>'+dmy(fechaEm(x))+'</td><td>'+dmy(vx)+(vx&&!tag?(vx<hoje?' <small class="sub">paga/vencida</small>':' <small class="sub">a vencer</small>'):'')+'</td>'+
+          '<td class="n">'+lista(x).length+'</td><td class="n"><b>R$ '+brl(ox?ox.total:total(lista(x)))+'</b></td></tr>'; };
+      h+='<section class="ir-card"><h3>Todas as faturas</h3><p class="sub" style="margin:0 0 8px">Toque numa fatura para ver os lançamentos dela.</p><div class="rolagem"><table class="dv-tab"><thead><tr><th>Fatura</th><th>Compras de</th><th>Fechamento</th><th>Vencimento</th><th class="n">Lanç.</th><th class="n">Total</th></tr></thead><tbody>'+
+        futuras.slice().reverse().map(x=>linhaHist(x,"futura")).join("")+linhaHist(kAberta,"aberta")+opcoes.map(x=>linhaHist(x,"")).join("")+'</tbody></table></div></section>'+
+        '<div id="ccDet" style="scroll-margin-top:80px"></div>'+
+        blocoFatura(k,nomeFat(k),'<p class="sub" style="margin:0">Compras de '+deAte(k)+(fecha?' · fechou em '+dmy(fechaEm(k)):'')+(vk?' · '+(vk<hoje?'venceu em ':'vence em ')+dmy(vk):'')+'<br>Soma das compras: <b>R$ '+brl(soma)+'</b>'+
+          (o?' · total cobrado pelo banco: <b>R$ '+brl(o.total)+'</b>'+(Math.abs(o.total-soma)>=0.05?' (diferença de R$ '+brl(o.total-soma)+': juros, IOF, anuidade ou saldo anterior)':''):'')+'.</p>');
     } else {
       const todas=[...futuras.slice().reverse(),kAberta,...fechadas];
       const k=ui.ccCatFat&&(ui.ccCatFat==="6"||todas.includes(ui.ccCatFat))?ui.ccCatFat:kAberta;
@@ -4572,6 +4580,12 @@
     };
     corpo.onkeydown=e=>{ const c=e.target.closest("[data-cccard]"); if(c&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); abrirCard(c.dataset.cccard); } };
     corpo.onclick=e=>{
+      const fk=e.target.closest("[data-ccfatk]");
+      if(fk){ const x=fk.dataset.ccfatk; ui.ccAberta="";
+        if(x===kAberta){ ui.view="aberta"; render(); }
+        else if(x>kAberta){ ui.view="cat"; ui.ccCatFat=x; render(); }
+        else { ui.ccFat=x; render(); setTimeout(()=>{ const el=document.getElementById("ccDet"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },30); }
+        return; }
       const cc=e.target.closest("[data-cccard]");
       if(cc){ abrirCard(cc.dataset.cccard); return; }
       const b=e.target.closest("[data-cc]");
