@@ -4512,7 +4512,7 @@
           return '<tr data-cccat="'+esc(c)+'" style="cursor:pointer" title="Ver os lançamentos"><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+cor(c)+';margin-right:8px"></span><b>'+esc(c)+'</b> <small class="sub">· '+it.length+'</small></td>'+
             '<td class="n">R$ '+brl(v)+'</td><td><div class="mbar"><i style="width:'+p.toFixed(1)+'%;background:'+cor(c)+'"></i></div><small class="sub">'+p.toFixed(0)+'%</small></td>'+
             (ant?'<td class="n">'+(a?'R$ '+brl(a):'—')+'</td>':'')+'</tr>'+
-            (aberto===c?'<tr><td colspan="'+(ant?4:3)+'" style="background:var(--sf2)"><table class="dv-tab"><tbody>'+it.map(l=>'<tr><td style="white-space:nowrap">'+dm(l.data)+'</td><td>'+esc(l.hist)+'</td><td class="n">R$ '+brl(-l.valor)+'</td></tr>').join("")+'</tbody></table></td></tr>':'');
+            (aberto===c?'<tr><td colspan="'+(ant?4:3)+'" style="background:var(--sf2)"><table class="dv-tab"><tbody>'+it.map(l=>'<tr><td style="white-space:nowrap">'+dm(l.data)+'</td><td>'+esc(l.hist)+'</td><td><select data-cclanc="'+esc(l.id)+'" aria-label="Categoria">'+catsParaVinculo(l.vinculo).map(x=>opt(x,x,x===(l.categoria||"Sem categoria"))).join("")+'</select></td><td class="n">R$ '+brl(-l.valor)+'</td></tr>').join("")+'</tbody></table></td></tr>':'');
         }).join("")+'</tbody></table></div>';
     };
     const tabLanc=L=>{
@@ -4574,8 +4574,12 @@
       if(s.dataset.ccfat){ ui.ccFat=s.value; ui.ccAberta=""; renderCartao(); return; }
       if(s.dataset.cccatfat){ ui.ccCatFat=s.value; ui.ccAberta=""; renderCartao(); return; }
       if(s.dataset.cclanc){ const l=acharLanc(s.dataset.cclanc); if(!l) return;
-        l.categoria=s.value; const t=aprender(l); salvar(); renderCartao();
-        avisar(t?"Anotado: "+t+" entra como "+l.categoria+" nas próximas importações.":"Categoria alterada."); }
+        l.categoria=s.value; const t=aprender(l);
+        // as outras compras "Sem categoria" do mesmo estabelecimento vão junto
+        let n=0;
+        if(t) dados.lancamentos.forEach(x=>{ if(x!==l&&(x.categoria||"Sem categoria")==="Sem categoria"&&String(x.hist).toUpperCase().includes(t)){ x.categoria=l.categoria; x.vinculo=l.vinculo; n++; } });
+        salvar(); renderCartao();
+        avisar(t?"Anotado: "+t+" entra como "+l.categoria+(n?" · mais "+n+" compra"+(n>1?"s":"")+" sem categoria ajustada"+(n>1?"s":""):"")+".":"Categoria alterada."); }
     };
   }
   function somaDiaISO(iso,n){ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
