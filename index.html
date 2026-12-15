@@ -848,6 +848,11 @@
   .ic-banco{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:22px;border-radius:6px;
     font:700 8px/1 var(--sans);letter-spacing:.02em;text-transform:none;vertical-align:-6px;margin-right:8px;color:#fff}
   .ib-cpf{background:#2E86DE}
+  .cartao-tab{display:inline-flex;align-items:center;gap:7px}
+  .mini-cartao{position:relative;display:inline-block;width:30px;height:20px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.25);flex:none;overflow:hidden}
+  .mini-cartao i{position:absolute;left:4px;top:6px;width:7px;height:5px;border-radius:1px;background:linear-gradient(135deg,#F5D88A,#C9A44C)}
+  .mini-cartao b{position:absolute;right:3px;bottom:2px;font:800 7.5px/1 var(--sans);letter-spacing:-.02em;color:#2B3990}
+  .mc-bb{background:linear-gradient(135deg,#FCE300 0%,#F6D500 60%,#E9C400 100%)}
   .ib-cnpj{background:#1E8A5F;font-size:7px}
   .bc-l .bc-n:has(.ic-banco)::before{display:none}
   .bc-l .bc-n{display:inline-flex;align-items:center}
@@ -1004,8 +1009,6 @@
     <button class="conta-tab" data-g="dia" data-conta="pj"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Negócio — MEI</button>
     <button class="conta-tab" data-g="dia" data-conta="prev"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Previsão do mês</button>
     <button class="conta-tab" data-g="dia" data-conta="entr" title="Todas as entradas de caixa, com a conta e a classificação"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Entradas</button>
-    <span class="nav-sec" aria-hidden="true">Cartão de crédito</span>
-    <button class="conta-tab" data-g="dia" data-conta="cart" title="Fatura aberta, fatura fechada e gastos por categoria"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h3M13 15h5"/></svg>Cartão de crédito</button>
     <span class="nav-sec" aria-hidden="true">Planejamento</span>
     <button class="conta-tab" data-g="plan" data-conta="fluxo" title="Previsão mensal de receitas e despesas do negócio"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Fluxo CNPJ</button>
     <button class="conta-tab" data-g="plan" data-conta="cai"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Caixinhas</button>
@@ -1015,6 +1018,7 @@
     <span class="nav-sec" aria-hidden="true">Conferir com o extrato</span>
     <button class="conta-tab banco" data-g="contas" data-conta="bcpf"><span class="ic-banco ib-cpf" aria-hidden="true">CPF</span>Conta CPF</button>
     <button class="conta-tab banco" data-g="contas" data-conta="bpj"><span class="ic-banco ib-cnpj" aria-hidden="true">CNPJ</span>Conta CNPJ</button>
+    <button class="conta-tab banco cartao-tab" data-g="contas" data-conta="cart" title="Cartão de crédito do BB — fatura aberta, fechada e por categoria"><span class="mini-cartao mc-bb" aria-hidden="true"><i></i><b>BB</b></span>Cartão BB</button>
   </nav>
   </aside>
   <div class="barra-periodo" id="abas"></div>
@@ -2497,7 +2501,7 @@
                  : d===0 ? 'Fecha <b>hoje</b>'
                  : 'Fechou em '+dm(fecha)+' — importe a fatura fechada'; }
       return '<section class="barra-fatura">'+
-        '<div class="clic-card"'+ir({conta:"todas",mes:"tudo",tipo:"",origem:"cartao",dica:"Ver as compras do cartão"})+'><div class="bf-rot">Fatura do cartão em aberto'+(cart?' · '+esc(cart):'')+'</div>'+
+        '<div class="clic-card"'+ir({conta:"cart",tipo:"",dica:"Ver o cartão"})+'><div class="bf-rot">Fatura do cartão em aberto'+(cart?' · '+esc(cart):'')+'</div>'+
           '<div class="bf-valor">R$ '+brl(a.total)+'</div>'+
           '<div class="bf-sub">compras até '+dm(a.atualizadoEm)+
             (a.pendente?' · + R$ '+brl(a.pendente)+' em processamento':'')+'</div></div>'+
@@ -2506,7 +2510,7 @@
     }
     // sem fatura em aberto importada: mostra a última fechada
     return '<section class="barra-fatura">'+
-      '<div class="clic-card"'+ir({conta:"todas",mes:"tudo",tipo:"",origem:"cartao",dica:"Ver as compras do cartão"})+'><div class="bf-rot">Última fatura do cartão'+(f.cartao?' · '+esc(f.cartao):'')+'</div>'+
+      '<div class="clic-card"'+ir({conta:"cart",tipo:"",dica:"Ver o cartão"})+'><div class="bf-rot">Última fatura do cartão'+(f.cartao?' · '+esc(f.cartao):'')+'</div>'+
         '<div class="bf-valor">R$ '+brl(f.total)+'</div>'+
         '<div class="bf-sub">'+(f.vencimento?(f.vencimento<hoje?'venceu em ':'vence em ')+dm(f.vencimento):'')+'</div></div>'+
       '<div class="bf-lado"><span class="bf-ult">Importe a fatura atual do BB para ver o valor em aberto</span>'+bt+'</div>'+
@@ -2518,6 +2522,7 @@
     if(ui.conta==="pj")   return dados.lancamentos.filter(l=>ehNegocio(l));
     if(ui.conta==="bcpf") return dados.lancamentos.filter(l=>l.origem!=="pj");
     if(ui.conta==="bpj")  return dados.lancamentos.filter(l=>l.origem==="pj");
+    if(ui.conta==="cart") return dados.lancamentos.filter(l=>l.origem==="cartao");
     return dados.lancamentos;
   }
   const nomeOrigem = l => l.origem==="cartao"?"Cartão de crédito":l.origem==="pj"?"Conta CNPJ":"Conta CPF";
@@ -2592,12 +2597,30 @@
     if(ui.conta==="cpf") return !ehNegocio(l) && l.origem==="pj" && fora;
     return false;
   }
-  const mesesComDados = () => [...new Set(lancDaConta().map(l=>l.data.slice(0,7)))].sort();
+  // cartão: o mês é o da fatura (mês do vencimento), como no Financeiro_Solano
+  function faturaDe(l){
+    const {fecha,vence}=cartaoDias(), ym=l.data.slice(0,7);
+    if(!fecha) return ym;
+    const kF = l.data<diaNoMes(ym,fecha) ? ym : somaMes(ym,1);      // mês do fechamento
+    return (vence&&vence>fecha) ? kF : somaMes(kF,1);                // mês do vencimento
+  }
+  const mesRef = l => ui.conta==="cart" ? faturaDe(l) : l.data.slice(0,7);
+  // texto da lista de meses do cartão: valor da fatura e se está fechada, aberta ou futura
+  function rotuloFaturaMes(m){
+    const aberta=faturaDe({data:hojeISO()});
+    const L=dados.lancamentos.filter(l=>l.origem==="cartao"&&!l.ignorado&&faturaDe(l)===m);
+    let v=-L.reduce((t,l)=>t+Number(l.valor),0);
+    const f=dados.faturaFechada;
+    if(f&&f.total!=null&&f.fechadaEm){ const d=new Date(f.fechadaEm+"T12:00:00"); d.setDate(d.getDate()-1);
+      if(faturaDe({data:d.toISOString().slice(0,10)})===m) v=f.total; }
+    return " · R$ "+brl(v)+(m<aberta?" · fechada":m===aberta?" · aberta":" · futura");
+  }
+  const mesesComDados = () => [...new Set(lancDaConta().map(mesRef))].sort();
 
   function doMes(){
     const base = lancDaConta();
     return ui.mes==="tudo" ? base.slice()
-         : base.filter(l=>l.data.slice(0,7)===ui.mes);
+         : base.filter(l=>mesRef(l)===ui.mes);
   }
   function ehFaturamento(l,ano){
     return !l.ignorado&&l.valor>0&&ehNegocio(l)&&RECEITA_CATS.has(l.categoria)&&l.data.slice(0,4)===String(ano);
@@ -2820,7 +2843,7 @@
         '<select id="selMes" aria-label="Período">'+
           '<option value="tudo"'+(ui.mes==="tudo"?" selected":"")+'>Todos os meses</option>'+
           meses.slice().reverse().map(m=>'<option value="'+m+'"'+(ui.mes===m?" selected":"")+'>'+
-            cap(rotuloMes(m))+(m>mesAtual()?" (previsto)":"")+'</option>').join("")+
+            cap(rotuloMes(m))+(ui.conta==="cart"?rotuloFaturaMes(m):(m>mesAtual()?" (previsto)":""))+'</option>').join("")+
         '</select>'+
         '<button data-passo="1" title="Próximo mês"'+((ui.mes==="tudo"||idx<0||idx>=meses.length-1)?" disabled":"")+'>›</button>'+
       '</div>';
@@ -2833,6 +2856,7 @@
       if(meses.length>1) vs.push(["comparar","Comparar meses"]);
       if(ui.conta==="cpf"||ui.conta==="pj") vs.push(["metas","Metas"]);
       if(ui.conta==="pj") vs.push(["dre","DRE MEI"]);
+      if(ui.conta==="cart") vs.push(["fechada","Faturas"]);
       vs.push(["regras","Regras"]);
       h+='<div class="vistas" role="tablist">'+vs.map(([v,t])=>
         '<button role="tab" data-view="'+v+'" class="'+(ui.view===v?"on":"")+'" aria-selected="'+(ui.view===v)+'">'+t+'</button>').join("")+'</div>';
@@ -3702,7 +3726,7 @@
     if(ui.conta==="irpf"){ renderIRPF(); return; }
     if(ui.conta==="entr"){ renderEntradas(); return; } if(ui.conta==="div"){ renderDividas(); return; }
     if(ui.conta==="cai"){ renderCaixinhas(); return; }
-    if(ui.conta==="cart"){ renderCartao(); return; }
+    if(ui.conta==="cart"&&["aberta","fechada","cat"].includes(ui.view)){ renderCartao(); return; }
     if(!ui.view) ui.view="mes";
 
     const meses=mesesComDados();
@@ -3730,7 +3754,8 @@
     // Pessoal / Negócio: gasto real — compras do cartão entram na data da compra;
     //   pagamento de fatura e aplicações ficam fora (senão conta duas vezes).
     // Conferir extrato: igual ao banco — sem as compras do cartão, com o débito da fatura.
-    const base = natureza ? lista.filter(l=>ehMov(l)&&!(ui.conta==="todas"&&l.categoria===CAT_PL)) : lista.filter(l=>l.origem!=="cartao");
+    const ehCart = ui.conta==="cart";
+    const base = natureza ? lista.filter(l=>ehMov(l)&&!(ui.conta==="todas"&&l.categoria===CAT_PL)) : ehCart ? lista : lista.filter(l=>l.origem!=="cartao");
     const soma = a => a.reduce((s,l)=>s+l.valor,0);
     const ehPJ = natureza && ui.conta==="pj";
     const retiradas = ehPJ ? base.filter(ehRetirada) : [];
@@ -3740,7 +3765,7 @@
     const sai=soma(baseGasto.filter(l=>l.valor<0));
     const res=ent+sai;
     const inicial = natureza?0:(ui.mes==="tudo" ? (dados.saldos[meses[0]]||0) : (dados.saldos[ui.mes]||0));
-    const serie = natureza?[]:saldoDiario(base,inicial);
+    const serie = (natureza||ehCart)?[]:saldoDiario(base,inicial);
     const fim = serie.length?serie[serie.length-1].saldo:inicial;
     const diasNeg = serie.filter(d=>d.saldo<0);
     const fundo = diasNeg.length?Math.min(...diasNeg.map(d=>d.saldo)):0;
@@ -3772,7 +3797,12 @@
       if(entre) partes.push("Transferências entre suas contas (R$ "+brl(entre)+") ficam fora.");
       nota=partes.join(" ");
 
-    } else nota="Como no banco: a fatura do cartão aparece como um débito único e as compras do cartão não entram.";
+    } else nota = ehCart
+      ? (()=>{ const f=dados.faturaFechada, {fecha}=cartaoDias(), dm=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7):"";
+          return "Cartão BB"+(f&&f.cartao&&f.cartao!=="Cartão"?" ("+esc(f.cartao.toLowerCase())+")":"")+" — os meses são os da fatura (vencimento)."+
+            (f&&f.total!=null?" Última fatura: R$ "+brl(f.total)+(f.vencimento?", vencimento "+dm(f.vencimento):"")+".":"")+
+            (fecha?" Compra a partir do dia "+fecha+" vai para a fatura seguinte.":" Informe o dia do fechamento em Faturas › Dias do cartão."); })()
+      : "Como no banco: a fatura do cartão aparece como um débito único e as compras do cartão não entram.";
 
     const avisos=[];
     const metasTela = natureza&&(ui.conta==="cpf"||ui.conta==="pj") ? (dados.metas[ui.conta]||{}) : {};
@@ -3796,7 +3826,7 @@
       avisos.push('<div class="alerta"><div><b>'+diasNeg.length+' dia'+(diasNeg.length===1?"":"s")+
         ' no cheque especial.</b> O saldo chegou a R$ '+brl(fundo)+'.</div></div>');
 
-    const mvC = natureza ? "1" : "b";     // 1 = só o que entra no total · b = como no banco (sem compras do cartão)
+    const mvC = natureza ? "1" : ehCart ? "" : "b";     // 1 = só o que entra no total · b = como no banco (sem compras do cartão)
     const cartoes = natureza
       ? cartao("Entrou",ent,"pos",base.filter(l=>l.valor>0).length+" lançamentos","#1E8A5F",{conta:ui.conta,mes:ui.mes,tipo:"e",mov:mvC,dica:"Ver as entradas"})+
         cartao("Gastou",Math.abs(sai),"",baseGasto.filter(l=>l.valor<0).length+" lançamentos"+(ehPJ?" · sem pró-labore":""),"#E08E0B",{conta:ui.conta,mes:ui.mes,tipo:"s",mov:mvC,dica:"Ver os gastos"})+
@@ -3805,7 +3835,9 @@
           : cartao(res<0?"Faltou":"Sobrou",res,res<0?"neg":"pos","entrou − gastou",res<0?"#C0392B":"#1E8A5F",{conta:ui.conta,mes:ui.mes,tipo:"",mov:mvC,dica:"Ver entradas e gastos"}))
       : cartao("Entradas",ent,"pos",base.filter(l=>l.valor>0).length+" lançamentos","#1E8A5F",{conta:ui.conta,mes:ui.mes,tipo:"e",mov:mvC,dica:"Ver as entradas"})+
         cartao("Saídas",Math.abs(sai),"",base.filter(l=>l.valor<0).length+" lançamentos","#E08E0B",{conta:ui.conta,mes:ui.mes,tipo:"s",mov:mvC,dica:"Ver as saídas"})+
-        cartao("Saldo final",fim,fim<0?"neg":"",ui.mes==="tudo"?"acumulado":"em "+rotuloMes(ui.mes),fim<0?"#C0392B":"#2E86DE",{conta:ui.conta,mes:ui.mes,tipo:"",mov:mvC,dica:"Ver os lançamentos do mês (o saldo final soma também o saldo inicial)"});
+        (ehCart
+          ? cartao("Total do cartão",res,res<0?"neg":"pos","compras − créditos",res<0?"#C0392B":"#1E8A5F",{conta:ui.conta,mes:ui.mes,tipo:"",mov:mvC,dica:"Ver as compras"})
+          : cartao("Saldo final",fim,fim<0?"neg":"",ui.mes==="tudo"?"acumulado":"em "+rotuloMes(ui.mes),fim<0?"#C0392B":"#2E86DE",{conta:ui.conta,mes:ui.mes,tipo:"",mov:mvC,dica:"Ver os lançamentos do mês (o saldo final soma também o saldo inicial)"}));
 
     const verMais=(chave,tot,aberto)=>tot>LIM?'<button class="ver-mais" data-vermais="'+chave+'">'+
       (aberto?"Mostrar menos":"Ver todas as "+tot+" categorias")+'</button>':"";
@@ -3824,7 +3856,7 @@
           verMais("sai",saidas.length,ui.verTodasSai)+
         '</div>'+
         '<div>'+
-          (natureza?"":'<div class="tit-secao"><h3>Saldo dia a dia</h3></div>'+grafico(serie,inicial)+'<div style="height:26px"></div>')+
+          ((natureza||ehCart)?"":'<div class="tit-secao"><h3>Saldo dia a dia</h3></div>'+grafico(serie,inicial)+'<div style="height:26px"></div>')+
           '<div class="tit-secao"><h3>De onde veio</h3></div>'+
           (vEnt.length?vEnt.map(([c,v])=>catLinha(c,v,v/maiorEnt,true)).join(""):'<p class="sub">Sem entradas neste período.</p>')+
           verMais("ent",entradas.length,ui.verTodasEnt)+
@@ -3873,7 +3905,7 @@
     const doComparar=lancDaConta().filter(ehMov);
     doComparar.forEach(l=>{
       if(l.ignorado) return;
-      const m=l.data.slice(0,7); if(cols.indexOf(m)<0) return;
+      const m=mesRef(l); if(cols.indexOf(m)<0) return;
       if(l.valor<0){
         mat[l.categoria]=mat[l.categoria]||{};
         mat[l.categoria][m]=(mat[l.categoria][m]||0)+Math.abs(l.valor);
@@ -3899,7 +3931,7 @@
     const porLoja={};
     doComparar.forEach(l=>{
       if(l.valor>=0||l.ignorado) return;
-      const m=l.data.slice(0,7); if(cols.indexOf(m)<0) return;
+      const m=mesRef(l); if(cols.indexOf(m)<0) return;
       const k=mercado(l.hist);
       porLoja[k]=porLoja[k]||{meses:{},cat:l.categoria,vinc:l.vinculo};
       porLoja[k].meses[m]=(porLoja[k].meses[m]||0)+Math.abs(l.valor);
@@ -4475,11 +4507,13 @@
     const total=L=>Math.round(-L.reduce((s,l)=>s+Number(l.valor),0)*100)/100;
     const fechadas=[...por.keys()].filter(k=>k<kAberta).sort().reverse();
     const futuras=[...por.keys()].filter(k=>k>kAberta).sort();
-    const nomeFat=k=>"Fatura de "+rotuloMes(k);
+    // o nome da fatura é o mês do vencimento (igual à lista de meses do cartão)
+    const mesV=k=>(vence&&fecha&&vence<=fecha)?somaMes(k,1):k;
+    const nomeFat=k=>"Fatura de "+rotuloMes(mesV(k));
     const ff=dados.faturaFechada, fa=dados.faturaAberta;
     const oficialFechada=k=>ff&&ff.total!=null&&ff.fechadaEm&&fatDe(somaDiaISO(ff.fechadaEm,-1))===k?ff:null;
-    const views=[["aberta","Fatura aberta"],["fechada","Faturas fechadas"],["cat","Por categoria"]];
-    if(!views.some(v=>v[0]===ui.view)) ui.view="aberta";
+    const views=[["mes","Resumo do mês"],["aberta","Fatura aberta"],["fechada","Faturas fechadas"],["cat","Por categoria"]];
+    if(!["aberta","fechada","cat"].includes(ui.view)) ui.view="aberta";
     $("#abas").innerHTML='<div class="periodo"><span class="sub" style="margin:0"><b>Cartão de crédito.</b> Compras separadas por fatura, pelo dia do fechamento.</span></div><div class="vistas" role="tablist">'+views.map(v=>'<button role="tab" data-view="'+v[0]+'" class="'+(ui.view===v[0]?"on":"")+'" aria-selected="'+(ui.view===v[0])+'">'+v[1]+'</button>').join("")+'</div>';
 
     const card=(rot,val,sub,cor,alvo)=>'<div class="dv-card" style="border-top-color:'+cor+(alvo?';cursor:pointer" role="button" tabindex="0" title="Ver os lançamentos" data-cccard="'+alvo:'')+'"><div class="dv-rot">'+rot+'</div><div class="dv-val">'+val+'</div><div class="dv-sub">'+sub+'</div></div>';
@@ -4493,8 +4527,8 @@
     const tFut=futuras.reduce((s,k)=>s+total(lista(k)),0);
     let h='<div class="ir-wrap" style="max-width:1100px">'+
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px"><div class="dv-cards">'+
-        card("Fatura aberta · "+esc(abrevMes(kAberta)),"R$ "+brl(tA),subA,"#2C59C6","aberta")+
-        card("Fatura fechada · "+esc(abrevMes(kFechada)),"R$ "+brl(tF),subF||"nenhuma compra importada","#23385B","fechada")+
+        card("Fatura aberta · "+esc(abrevMes(mesV(kAberta))),"R$ "+brl(tA),subA,"#2C59C6","aberta")+
+        card("Fatura fechada · "+esc(abrevMes(mesV(kFechada))),"R$ "+brl(tF),subF||"nenhuma compra importada","#23385B","fechada")+
         card("Média das últimas faturas","R$ "+brl(media),ult6.length?ult6.length+" fatura"+(ult6.length>1?"s":"")+" fechada"+(ult6.length>1?"s":""):"sem histórico ainda","#5E300A",ult6.length?"media":"")+
         (tFut?card("Parcelas já lançadas","R$ "+brl(tFut),"nas próximas "+futuras.length+" fatura"+(futuras.length>1?"s":""),"#8E3B46","futuras"):"")+
       '</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+
@@ -4541,10 +4575,11 @@
       const dmy=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(2,4):"—";
       const deAte=x=>fecha?dm(fechaEm(somaMes(x,-1)))+" a "+dm(somaDiaISO(fechaEm(x),-1)):"mês "+abrevMes(x);
       const linhaHist=(x,tag)=>{ const ox=oficialFechada(x), vx=venceEm(x)||(ox&&ox.vencimento)||"", sel=(x===k&&!tag);
-        return '<tr data-ccfatk="'+x+'" style="cursor:pointer'+(sel?';background:var(--ac-bg)':'')+'" title="Ver esta fatura"><td><b>'+esc(cap(rotuloMes(x)))+'</b>'+(tag?' <small class="sub">('+tag+')</small>':'')+'</td>'+
+        return '<tr data-ccfatk="'+x+'" style="cursor:pointer'+(sel?';background:var(--ac-bg)':'')+'" title="Ver esta fatura"><td><b>'+esc(cap(rotuloMes(mesV(x))))+'</b>'+(tag?' <small class="sub">('+tag+')</small>':'')+'</td>'+
           '<td style="white-space:nowrap">'+deAte(x)+'</td><td>'+dmy(fechaEm(x))+'</td><td>'+dmy(vx)+(vx&&!tag?(vx<hoje?' <small class="sub">paga/vencida</small>':' <small class="sub">a vencer</small>'):'')+'</td>'+
           '<td class="n">'+lista(x).length+'</td><td class="n"><b>R$ '+brl(ox?ox.total:total(lista(x)))+'</b></td></tr>'; };
-      h+='<section class="ir-card"><h3>Todas as faturas</h3><p class="sub" style="margin:0 0 8px">Toque numa fatura para ver os lançamentos dela.</p><div class="rolagem"><table class="dv-tab"><thead><tr><th>Fatura</th><th>Compras de</th><th>Fechamento</th><th>Vencimento</th><th class="n">Lanç.</th><th class="n">Total</th></tr></thead><tbody>'+
+      h+='<div class="filtros" style="margin-bottom:10px"><select data-ccfat="1" aria-label="Fatura fechada">'+opcoes.map(x=>{ const ox=oficialFechada(x); return opt(x,nomeFat(x)+" · R$ "+brl(ox?ox.total:total(lista(x))),x===k); }).join("")+'</select></div>'+
+        '<section class="ir-card"><h3>Todas as faturas</h3><p class="sub" style="margin:0 0 8px">Toque numa fatura para ver os lançamentos dela.</p><div class="rolagem"><table class="dv-tab"><thead><tr><th>Fatura</th><th>Compras de</th><th>Fechamento</th><th>Vencimento</th><th class="n">Lanç.</th><th class="n">Total</th></tr></thead><tbody>'+
         futuras.slice().reverse().map(x=>linhaHist(x,"futura")).join("")+linhaHist(kAberta,"aberta")+opcoes.map(x=>linhaHist(x,"")).join("")+'</tbody></table></div></section>'+
         '<div id="ccDet" style="scroll-margin-top:80px"></div>'+
         blocoFatura(k,nomeFat(k),'<p class="sub" style="margin:0">Compras de '+deAte(k)+(fecha?' · fechou em '+dmy(fechaEm(k)):'')+(vk?' · '+(vk<hoje?'venceu em ':'vence em ')+dmy(vk):'')+'<br>Soma das compras: <b>R$ '+brl(soma)+'</b>'+
@@ -4561,7 +4596,7 @@
       const col=[kAberta,...fechadas].slice(0,6).reverse();
       if(col.length>1){
         const cats=porCat(col.flatMap(lista)).map(x=>x[0]);
-        h+='<section class="ir-card"><h3>Categorias fatura a fatura</h3><div class="rolagem"><table class="dv-tab"><thead><tr><th>Categoria</th>'+col.map(x=>'<th class="n">'+esc(abrevMes(x))+(x===kAberta?'*':'')+'</th>').join("")+'</tr></thead><tbody>'+
+        h+='<section class="ir-card"><h3>Categorias fatura a fatura</h3><div class="rolagem"><table class="dv-tab"><thead><tr><th>Categoria</th>'+col.map(x=>'<th class="n">'+esc(abrevMes(mesV(x)))+(x===kAberta?'*':'')+'</th>').join("")+'</tr></thead><tbody>'+
           cats.map(c=>'<tr><td>'+esc(c)+'</td>'+col.map(x=>{ const v=-lista(x).filter(l=>(l.categoria||"Sem categoria")===c).reduce((s,l)=>s+Number(l.valor),0); return '<td class="n">'+(v?brl(v):'—')+'</td>'; }).join("")+'</tr>').join("")+
           '<tr><td><b>Total</b></td>'+col.map(x=>'<td class="n"><b>'+brl(total(lista(x)))+'</b></td>').join("")+'</tr></tbody></table></div><p class="sub">* fatura ainda em aberto.</p></section>';
       }
@@ -5142,7 +5177,7 @@
   }
   function irPara(el){
     const d=el.dataset, conta=d.irConta||ui.conta;
-    const lanc=["cpf","pj","bcpf","bpj","todas"].includes(conta);
+    const lanc=["cpf","pj","bcpf","bpj","todas","cart"].includes(conta);
     if(conta!==ui.conta){ ui.conta=conta; ui.view="mes"; }
     if(d.irPconta) ui.prevConta=d.irPconta;
     if(d.irMes){ if(conta==="prev") ui.prevMes=d.irMes; else ui.mes=d.irMes; }
