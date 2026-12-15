@@ -4482,7 +4482,7 @@
     if(!views.some(v=>v[0]===ui.view)) ui.view="aberta";
     $("#abas").innerHTML='<div class="periodo"><span class="sub" style="margin:0"><b>Cartão de crédito.</b> Compras separadas por fatura, pelo dia do fechamento.</span></div><div class="vistas" role="tablist">'+views.map(v=>'<button role="tab" data-view="'+v[0]+'" class="'+(ui.view===v[0]?"on":"")+'" aria-selected="'+(ui.view===v[0])+'">'+v[1]+'</button>').join("")+'</div>';
 
-    const card=(rot,val,sub,cor)=>'<div class="dv-card" style="border-top-color:'+cor+'"><div class="dv-rot">'+rot+'</div><div class="dv-val">'+val+'</div><div class="dv-sub">'+sub+'</div></div>';
+    const card=(rot,val,sub,cor,alvo)=>'<div class="dv-card" style="border-top-color:'+cor+(alvo?';cursor:pointer" role="button" tabindex="0" title="Ver os lançamentos" data-cccard="'+alvo:'')+'"><div class="dv-rot">'+rot+'</div><div class="dv-val">'+val+'</div><div class="dv-sub">'+sub+'</div></div>';
     const tA=total(lista(kAberta)), fA=fechaEm(kAberta), vA=venceEm(kAberta);
     let subA = fA ? (dias(fA)>1?'fecha em '+dm(fA)+' · faltam '+dias(fA)+' dias':dias(fA)===1?'fecha amanhã ('+dm(fA)+')':'fecha hoje') : 'informe o dia do fechamento';
     if(fa&&fa.pendente&&fatDe(fa.atualizadoEm||hoje)===kAberta) subA+=' · + R$ '+brl(fa.pendente)+' em processamento';
@@ -4492,10 +4492,10 @@
     const tFut=futuras.reduce((s,k)=>s+total(lista(k)),0);
     let h='<div class="ir-wrap" style="max-width:1100px">'+
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px"><div class="dv-cards">'+
-        card("Fatura aberta · "+esc(abrevMes(kAberta)),"R$ "+brl(tA),subA,"#2C59C6")+
-        card("Fatura fechada · "+esc(abrevMes(kFechada)),"R$ "+brl(tF),subF||"nenhuma compra importada","#23385B")+
-        card("Média das últimas faturas","R$ "+brl(media),ult6.length?ult6.length+" fatura"+(ult6.length>1?"s":"")+" fechada"+(ult6.length>1?"s":""):"sem histórico ainda","#5E300A")+
-        (tFut?card("Parcelas já lançadas","R$ "+brl(tFut),"nas próximas "+futuras.length+" fatura"+(futuras.length>1?"s":""),"#8E3B46"):"")+
+        card("Fatura aberta · "+esc(abrevMes(kAberta)),"R$ "+brl(tA),subA,"#2C59C6","aberta")+
+        card("Fatura fechada · "+esc(abrevMes(kFechada)),"R$ "+brl(tF),subF||"nenhuma compra importada","#23385B","fechada")+
+        card("Média das últimas faturas","R$ "+brl(media),ult6.length?ult6.length+" fatura"+(ult6.length>1?"s":"")+" fechada"+(ult6.length>1?"s":""):"sem histórico ainda","#5E300A",ult6.length?"media":"")+
+        (tFut?card("Parcelas já lançadas","R$ "+brl(tFut),"nas próximas "+futuras.length+" fatura"+(futuras.length>1?"s":""),"#8E3B46","futuras"):"")+
       '</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+
         '<button class="bt vazado" data-cc="pdf">Importar fatura (PDF)</button>'+
         '<button class="bt vazado" data-cc="print">Importar prints do app BB</button>'+
@@ -4528,7 +4528,7 @@
       const L=lista(k), ant=lista(somaMes(k,-1));
       return '<section class="ir-card"><h3>'+esc(titulo)+'</h3>'+extra+
         (L.length?'<h4 style="margin:14px 0 6px">Por categoria</h4>'+barrasCat(L,ant.length?ant:null):'')+
-        '<h4 style="margin:16px 0 6px">Lançamentos ('+L.length+')</h4>'+tabLanc(L)+'</section>';
+        '<h4 id="ccLanc" style="margin:16px 0 6px;scroll-margin-top:80px">Lançamentos ('+L.length+')</h4>'+tabLanc(L)+'</section>';
     };
     if(ui.view==="aberta"){
       h+=blocoFatura(kAberta,nomeFat(kAberta)+" — em aberto",
@@ -4559,7 +4559,21 @@
       }
     }
     corpo.innerHTML=h+'</div>';
+    const abrirCard=a=>{
+      const rolar=id=>setTimeout(()=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },30);
+      if(a==="aberta"){ ui.view="aberta"; render(); rolar("ccLanc"); }
+      else if(a==="fechada"){ ui.view="fechada"; ui.ccFat=kFechada; render(); rolar("ccLanc"); }
+      else if(a==="media"){ ui.view="cat"; ui.ccCatFat="6"; ui.ccAberta=""; render(); }
+      else if(a==="futuras"){
+        modal('<h3 class="modal-tit">Parcelas já lançadas</h3>'+futuras.map(k=>'<h4 style="margin:12px 0 4px">'+esc(nomeFat(k))+' · R$ '+brl(total(lista(k)))+'</h4><table class="dv-tab"><tbody>'+
+          lista(k).map(l=>'<tr><td style="white-space:nowrap">'+dm(l.data)+'</td><td>'+esc(l.hist)+'</td><td class="n">R$ '+brl(-l.valor)+'</td></tr>').join("")+'</tbody></table>').join("")+
+          '<div class="modal-acoes"><button class="bt" data-modal="ok">Fechar</button></div>');
+      }
+    };
+    corpo.onkeydown=e=>{ const c=e.target.closest("[data-cccard]"); if(c&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); abrirCard(c.dataset.cccard); } };
     corpo.onclick=e=>{
+      const cc=e.target.closest("[data-cccard]");
+      if(cc){ abrirCard(cc.dataset.cccard); return; }
       const b=e.target.closest("[data-cc]");
       if(b){ const a=b.dataset.cc;
         if(a==="pdf") document.getElementById("arqPdf").click();
