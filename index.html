@@ -988,7 +988,7 @@
       <div class="menu-wrap">
         <button class="bt vazado bt-icone" id="btMais" aria-haspopup="true" aria-expanded="false" aria-label="Mais opções">⋯</button>
         <div class="menu menu-dir" id="menuMais" hidden>
-          <button id="btExportar">Exportar planilha (CSV)</button>
+          <button id="btExportar">Exportar planilha (Excel)</button>
           <button id="btBackup">Salvar backup</button>
           <button id="btRestaurar">Restaurar backup</button>
           <button id="btBackupsNuvem">Backups diários na nuvem…</button>
@@ -2723,25 +2723,36 @@
     document.body.appendChild(a); a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
   }
-  function exportarCSV(){
+  // planilha do Excel (.xlsx): datas como data, valores como número (soma e filtro funcionam no Excel)
+  const dataXL = iso => { const [a,m,d]=iso.split("-").map(Number); return new Date(a,m-1,d,12); };
+  function baixarExcel(nome,aba,cab,linhas,larg){
+    if(typeof XLSX==="undefined"){ avisar("Não consegui carregar o gerador de Excel. Confira a internet e tente de novo.",true); return false; }
+    const ws=XLSX.utils.aoa_to_sheet([cab].concat(linhas),{cellDates:true,dateNF:"dd/mm/yyyy"});
+    const ref=XLSX.utils.decode_range(ws["!ref"]);
+    for(let r=1;r<=ref.e.r;r++) for(let c=0;c<=ref.e.c;c++){
+      const cel=ws[XLSX.utils.encode_cell({r,c})]; if(!cel) continue;
+      if(cel.t==="d") cel.z="dd/mm/yyyy"; else if(cel.t==="n") cel.z="#,##0.00";
+    }
+    ws["!cols"]=(larg||cab.map(()=>14)).map(w=>({wch:w}));
+    ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:ref.e.r,c:ref.e.c}})};
+    ws["!freeze"]={xSplit:0,ySplit:1};
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,aba.slice(0,31));
+    XLSX.writeFile(wb,nome,{bookType:"xlsx",cellDates:true});
+    return true;
+  }
+  function exportarCSV(){ // nome antigo mantido: agora gera Excel
     const lista=filtrados();
     if(!lista.length){ avisar("Não há lançamentos para exportar com esses filtros.",true); return; }
-    const cel=v=>'"'+String(v).replace(/"/g,'""')+'"';
-    const linhas=[["Data","Descrição","Categoria","Vínculo","Pago com","Entrada","Saída","Valor","Situação","Observação","Documento"].map(cel).join(";")];
-    lista.forEach(l=>linhas.push([
-      cel(l.data.split("-").reverse().join("/")),cel(l.hist),cel(l.categoria),
-      cel(l.vinculo==="PJ"?"Negócio":"Pessoal"),
-      cel(nomeOrigem(l)),
-      cel(l.valor>0&&!l.ignorado?l.valor.toFixed(2).replace(".",","):""),
-      cel(l.valor<0&&!l.ignorado?Math.abs(l.valor).toFixed(2).replace(".",","):""),
-      cel(l.valor.toFixed(2).replace(".",",")),
-      cel(l.ignorado?"Riscado":""),
-      cel(l.obs||""),cel(l.doc||"")
-    ].join(";")));
     const tela={todas:"lancamentos",cpf:"pessoal",pj:"negocio",bcpf:"conta-cpf",bpj:"conta-cnpj",cart:"cartao"}[ui.conta]||"livro-caixa";
-    const nome="livro-caixa-"+tela+"-"+(ui.mes==="tudo"||!ui.mes?"completo":ui.mes)+".csv";
-    baixar(nome,"\uFEFF"+linhas.join("\r\n"),"text/csv;charset=utf-8");
-    avisar("Planilha exportada com "+lista.length+" lançamentos.");
+    const periodo=ui.mes==="tudo"||!ui.mes?"completo":ui.mes;
+    const cab=["Data","Descrição","Categoria","Vínculo","Pago com","Fatura do cartão","Entrada","Saída","Valor","Situação","Observação","Documento"];
+    const linhas=lista.map(l=>[
+      dataXL(l.data),l.hist,l.categoria||"Sem categoria",l.vinculo==="PJ"?"Negócio":"Pessoal",nomeOrigem(l),
+      l.origem==="cartao"?cap(rotuloMes(faturaDe(l))):"",
+      l.valor>0&&!l.ignorado?l.valor:"", l.valor<0&&!l.ignorado?-l.valor:"", l.valor,
+      l.ignorado?"Riscado":"", l.obs||"", l.doc||""]);
+    if(baixarExcel("livro-caixa-"+tela+"-"+periodo+".xlsx","Lançamentos",cab,linhas,[11,38,24,10,17,20,12,12,12,9,28,18]))
+      avisar("Planilha do Excel baixada com "+lista.length+" lançamentos.");
   }
   function exportarBackup(){
     baixar("livro-caixa-backup-"+new Date().toISOString().slice(0,10)+".json",
@@ -3886,7 +3897,7 @@
         (natureza?'':selectFiltro("fVinc",ui.vinculo,"Negócio e pessoal",[["PJ","Só negócio"],["PF","Só pessoal"]]))+
         selectFiltro("fOrig",ui.origem||"","Todas as origens",[["pf","Conta CPF"],["pj","Conta CNPJ"],["cartao","Cartão de crédito"]])+
         '<span class="conta" id="conta"></span>'+
-        '<button class="bt-exp" id="btExpLanc" title="Baixa os lançamentos filtrados, com categoria e por onde foi pago (abre no Excel)">⤓ Exportar</button>'+
+        '<button class="bt-exp" id="btExpLanc" title="Baixa os lançamentos filtrados em planilha do Excel, com categoria e por onde foi pago">⤓ Exportar Excel</button>'+
       '</div>'+
       '<div class="chips" id="chips"></div>'+
       '<div class="fx-caixa" data-cx="lanc"><table id="tabelaLanc"><thead><tr>'+
@@ -4550,7 +4561,8 @@
       '</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+
         '<button class="bt vazado" data-cc="pdf">Importar fatura (PDF)</button>'+
         '<button class="bt vazado" data-cc="print">Importar prints do app BB</button>'+
-        '<button class="bt vazado" data-cc="dias">Dias do cartão</button></div></div>';
+        '<button class="bt vazado" data-cc="dias">Dias do cartão</button>'+
+        '<button class="bt vazado" data-cc="exp" title="Baixa em planilha do Excel as compras da fatura que está na tela">⤓ Exportar Excel</button></div></div>';
     if(!fecha) h+='<section class="ir-card"><p class="sub" style="margin:0"><b>Falta o dia do fechamento.</b> Sem ele, as compras ficam agrupadas pelo mês da compra. Importe uma fatura fechada em PDF ou clique em “Dias do cartão”.</p></section>';
 
     const opt=(v,t,s)=>'<option value="'+esc(v)+'"'+(s?" selected":"")+'>'+esc(t)+'</option>';
@@ -4581,12 +4593,14 @@
         (L.length?'<h4 style="margin:14px 0 6px">Por categoria</h4>'+barrasCat(L,ant.length?ant:null):'')+
         '<h4 id="ccLanc" style="margin:16px 0 6px;scroll-margin-top:80px">Lançamentos ('+L.length+')</h4>'+tabLanc(L)+'</section>';
     };
+    let expKs=[kAberta], expRot=nomeFat(kAberta);
     if(ui.view==="aberta"){
       h+=blocoFatura(kAberta,nomeFat(kAberta)+" — em aberto",
         '<p class="sub" style="margin:0">Total até agora: <b>R$ '+brl(tA)+'</b>'+(fA?' · compras de '+dm(diaNoMes(somaMes(kAberta,-1),fecha))+' a '+dm(somaDiaISO(fA,-1))+' · fecha em '+dm(fA):'')+(vA?' · vence em '+dm(vA):'')+'.</p>');
     } else if(ui.view==="fechada"){
       const opcoes=fechadas.length?fechadas:[kFechada];
       const k=opcoes.includes(ui.ccFat)?ui.ccFat:opcoes[0];
+      expKs=[k]; expRot=nomeFat(k);
       const o=oficialFechada(k), soma=total(lista(k)), vk=venceEm(k)||(o&&o.vencimento)||"";
       const dmy=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(2,4):"—";
       const deAte=x=>fecha?dm(fechaEm(somaMes(x,-1)))+" a "+dm(somaDiaISO(fechaEm(x),-1)):"mês "+abrevMes(x);
@@ -4604,6 +4618,7 @@
       const todas=[...futuras.slice().reverse(),kAberta,...fechadas];
       const k=ui.ccCatFat&&(ui.ccCatFat==="6"||todas.includes(ui.ccCatFat))?ui.ccCatFat:kAberta;
       const ks=k==="6"?[kAberta,...fechadas].slice(0,6):[k];
+      expKs=ks; expRot=k==="6"?"Últimas 6 faturas":nomeFat(k);
       const L=ks.flatMap(lista);
       h+='<div class="filtros" style="margin-bottom:10px"><select data-cccatfat="1">'+opt("6","Últimas 6 faturas juntas",k==="6")+todas.map(x=>opt(x,nomeFat(x)+(x===kAberta?" (aberta)":x>kAberta?" (futura)":""),x===k)).join("")+'</select></div>'+
         '<section class="ir-card"><h3>Gastos por categoria · '+(k==="6"?"últimas 6 faturas":esc(nomeFat(k)))+'</h3><p class="sub" style="margin:0 0 10px">Total: <b>R$ '+brl(total(L))+'</b>. Toque numa categoria para ver as compras.</p>'+
@@ -4641,6 +4656,14 @@
       if(cc){ abrirCard(cc.dataset.cccard); return; }
       const b=e.target.closest("[data-cc]");
       if(b){ const a=b.dataset.cc;
+        if(a==="exp"){
+          const L=expKs.flatMap(x=>lista(x).map(l=>[x,l]));
+          if(!L.length){ avisar("Não há compras nessa fatura para exportar.",true); return; }
+          const cab=["Fatura","Data da compra","Descrição","Cartão","Categoria","Vínculo","Valor","Observação"];
+          const linhas=L.map(([x,l])=>[cap(rotuloMes(mesV(x))),dataXL(l.data),l.hist,l.doc||"",l.categoria||"Sem categoria",l.vinculo==="PJ"?"Negócio":"Pessoal",-Number(l.valor),l.obs||""]);
+          const nome="cartao-"+(expKs.length>1?"ultimas-"+expKs.length+"-faturas":"fatura-"+mesV(expKs[0]))+".xlsx";
+          if(baixarExcel(nome,"Cartão",cab,linhas,[18,13,38,16,24,10,12,28])) avisar(expRot+": "+L.length+" compras baixadas em Excel (estornos ficam negativos).");
+          return; }
         if(a==="pdf") document.getElementById("arqPdf").click();
         else if(a==="print") document.getElementById("arqPrint").click();
         else if(a==="dias") diasCartao();
