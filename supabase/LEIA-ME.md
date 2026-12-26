@@ -46,3 +46,8 @@ entra sozinho na Conta CPF quando o livro-caixa abre, com a observação "pelo c
 o lançamento e mantém a categoria escolhida.
 
 Função: `supabase/functions/lct-do-solano/index.ts`, publicada com "Verify JWT" **desligado** (ela confere o login de quem manda).
+
+# Compras no cartão pelo celular
+
+Mesmo caminho, mas quem manda é a função `fin-notificacao` (repositório Financeiro_Solano), na hora do aviso. Para incluir outro cartão,
+acrescentar o final na tabela `lct_cartoes` (no banco, nunca neste repositório). Na fatura, a compra é conferida pelo valor e pela data.

@@ -10,8 +10,8 @@ Trabalho no PC: ver bicalho743/meu-enxoval-em-dia/docs/CLAUDE-NO-PC.md (guia de 
 - **Site** de um arquivo só (`index.html`, sem build). Publicação: **GitHub Pages** em
   https://bicalho743.github.io/LIVRO_CAIXA_TAMARA/ (sai sozinho a cada push na `main`).
 - Supabase: **banco do Candeia CRM** (`zottntimhhsgwsgtvguz`), dividido com o CRM e o Financeiro do Solano. O que é deste app começa com
-  `lct_` (tabelas) e `lct-` (funções). Login com Google; dados em `lct_livro_caixa`, cópia diária em `lct_livro_caixa_backup`, Pix do celular em
-  `lct_pendentes`. Estrutura: `supabase/banco-crm.sql` no repositório Financeiro_Solano. Funções: `lct-resumo-whatsapp` (8h, CallMeBot),
+  `lct_` (tabelas) e `lct-` (funções). Login com Google; dados em `lct_livro_caixa`, cópia diária em `lct_livro_caixa_backup`, Pix e compras no cartão
+  avisados no celular em `lct_pendentes`, finais dos cartões dela em `lct_cartoes`. Estrutura: `supabase/banco-crm.sql` no repositório Financeiro_Solano. Funções: `lct-resumo-whatsapp` (8h, CallMeBot),
   `lct-do-solano`, `lct-captura-notificacao`. Nunca mexer daqui nas tabelas sem prefixo: são do CRM.
 - Banco antigo (`ejbnjpucrlnnxvqyoduj`): só para voltar atrás. O app lê dele na primeira entrada (`trazerDoAntigo`).
 - Não tem bundle, loja, Codemagic, Expo, RevenueCat nem Render.
@@ -29,6 +29,10 @@ Trabalho no PC: ver bicalho743/meu-enxoval-em-dia/docs/CLAUDE-NO-PC.md (guia de 
 - **Lançamentos pelo celular:** o Financeiro manda os Pix da Conta CPF para a função `lct-do-solano` → tabela `lct_pendentes` → entram sozinhos ao
   abrir o app (`lancarPendentes`, obs "pelo celular", `l.notif`). O que já entrou fica em `dados.pendVistos`. O extrato substitui pelo valor,
   até 4 dias depois (`tomarProvisorio`), mantendo a categoria. Entrada sem regra fica "Sem categoria" (não conta no faturamento do MEI).
+- **Compras no cartão pelo celular:** o aviso do BB chega no celular do Solano. A função `fin-notificacao` (repositório Financeiro_Solano) vê se o
+  final está em `lct_cartoes` e manda direto para `lct_pendentes` com origem `cartao`. Aqui entram no Cartão de crédito com "pelo celular" (`l.notif`)
+  e a data do aviso em `l.av`. A fatura em PDF ou o print confere pelo valor e pela data próxima (`gravarComprasCartao`): não duplica e mantém a
+  categoria. A fatura pode mostrar outro final de cartão, por isso o final não entra na conferência. Estorno ou aviso diferente fica em "Pendentes do celular".
 - **Botão Preencher da Previsão:** sala vem da Previsão mais recente que a tenha; contador e mídia, do Fluxo CNPJ. Nenhum valor fica no código.
 - `lct-captura-notificacao` (direto do MacroDroid) segue publicada; o que ela marcar "conferir" fica no botão "Pendentes do celular".
 - O resumo diário no WhatsApp depende do CallMeBot estar ativado.
