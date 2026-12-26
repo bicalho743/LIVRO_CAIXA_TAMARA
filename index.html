@@ -1431,13 +1431,30 @@
   const OBS_CONFERIR = "Conferir: capturado do celular";
   let pendentes = [];
 
-  /* O que chega sem dúvida (Pix da conta do BB, mandado pela função lct-do-solano) entra sozinho na conta, com "pelo celular"
-     na observação. Só fica no botão "Pendentes do celular" o que precisa de conferência (p.revisar).
+  /* O que chega sem dúvida (Pix da conta do BB, mandado pela função lct-do-solano, e compra no cartão, mandada pela função
+     fin-notificacao com origem "cartao") entra sozinho, com "pelo celular" na observação. Só fica no botão "Pendentes do celular" o que precisa de conferência (p.revisar).
      Quem diz o que já entrou é dados.pendVistos, gravado junto com os lançamentos: se uma aba antiga gravar por cima,
      os dois voltam juntos e o Pix entra de novo na próxima abertura. */
   let dadosAplicados=false, buscandoPend=false;
   const horaHist = h => { const m=String(h||"").match(/\b(\d{2}):(\d{2})\b/); return m?+m[1]*60+ +m[2]:null; };
   const difDiasPend = (a,b) => Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5);
+  const docCartaoPend = p => { const m=String(p.texto||"").match(/final\s+(\d{4})\b/i); return m?"Final "+m[1]:"Cartão"; };
+  // mesma loja escrita de outro jeito no aviso, no print e na fatura: mesmo começo ou uma palavra em comum
+  function lojaParecida(a,b){
+    const lim=s=>String(s).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const cola=s=>lim(s).replace(/[^A-Z0-9]/g,""), pal=s=>lim(s).match(/[A-Z]{4,}/g)||[];
+    const x=cola(a), y=cola(b), n=Math.min(8,x.length,y.length);
+    if(n>0&&x.slice(0,n)===y.slice(0,n)) return true;
+    const P=new Set(pal(a)); return pal(b).some(w=>P.has(w));
+  }
+  // a fatura (ou um print) pode ter trazido a compra antes do aviso; cada compra só responde por um aviso (l.av)
+  function compraJaVeio(p){
+    const j=dados.lancamentos.filter(l=>l.origem==="cartao"&&!l.av&&Math.abs(l.valor-p.valor)<0.005&&
+      difDiasPend(l.data,p.data)>=-1&&difDiasPend(l.data,p.data)<=4&&lojaParecida(l.hist,p.hist))
+      .sort((a,b)=>Math.abs(difDiasPend(a.data,p.data))-Math.abs(difDiasPend(b.data,p.data)))[0];
+    if(j) j.av=p.data;
+    return !!j;
+  }
   function lancarPendentes(lista){
     dados.pendVistos=dados.pendVistos||[];
     const vistos=new Set(dados.pendVistos.map(String)), ids=new Set(dados.lancamentos.map(l=>l.id)), novos=[];
@@ -1445,15 +1462,17 @@
     lista.forEach(p=>{
       if(p.revisar||vistos.has(String(p.id))) return;
       vistos.add(String(p.id)); dados.pendVistos.push(p.id); mudou=true;
-      const origem=p.origem==="pj"?"pj":"pf", valor=+p.valor, id=p.data+"|notif|"+p.id+"|"+String(p.hist).slice(0,42), h=horaHist(p.hist);
+      const cart=p.origem==="cartao", origem=cart?"cartao":p.origem==="pj"?"pj":"pf", valor=+p.valor, id=p.data+"|notif|"+p.id+"|"+String(p.hist).slice(0,42), h=horaHist(p.hist);
       if(ids.has(id)) return;
+      if(cart&&compraJaVeio({data:p.data,hist:p.hist,valor:valor})) return;
       // já está aqui: o extrato veio antes do aviso, ou o mesmo Pix avisado por dois caminhos (mesmo valor e horário)
-      if(dados.lancamentos.some(l=>(l.origem||"pf")===origem&&Math.abs(l.valor-valor)<0.005&&h!=null&&horaHist(l.hist)!=null&&
+      if(!cart&&dados.lancamentos.some(l=>(l.origem||"pf")===origem&&Math.abs(l.valor-valor)<0.005&&h!=null&&horaHist(l.hist)!=null&&
         Math.abs(horaHist(l.hist)-h)<=5&&Math.abs(difDiasPend(l.data,p.data))<=4)) return;
       const u=String(p.hist).toUpperCase(), temRegra=dados.regras.some(r=>u.includes(r.termo.toUpperCase()));
       // entrada sem regra não vira "Receita de cliente" sozinha: pode ser Pix da família e contaria no faturamento do MEI
       const c=temRegra?classificar(p.hist,valor):{categoria:"Sem categoria",vinculo:origem==="pj"?"PJ":"PF"};
-      const l={id:id,data:p.data,hist:p.hist,valor:valor,doc:"",categoria:c.categoria,vinculo:c.vinculo,obs:"pelo celular",origem:origem,notif:true};
+      const l={id:id,data:p.data,hist:p.hist,valor:valor,doc:cart?docCartaoPend(p):"",categoria:c.categoria,vinculo:c.vinculo,obs:"pelo celular",origem:origem,notif:true};
+      if(cart) l.av=p.data;
       dados.lancamentos.push(l); ids.add(id); novos.push(l);
     });
     if(dados.pendVistos.length>500) dados.pendVistos=dados.pendVistos.slice(-500);
@@ -1506,7 +1525,7 @@
     if(!pendentes.length){ avisar("Nenhum lançamento pendente."); return; }
     const sug = {};   // sugestão de categoria/vínculo por pendente
     pendentes.forEach(p=>{
-      const c = classificar(p.hist, +p.valor);
+      const c = p.origem==="cartao"&&+p.valor>0 ? {categoria:"Reembolso e estorno",vinculo:"PF"} : classificar(p.hist, +p.valor);
       sug[p.id] = {categoria:c.categoria, vinculo:c.vinculo};
     });
     const linhas = pendentes.map(p=>{
@@ -1520,7 +1539,8 @@
         '</div>'+
         '<div class="modal-duo" style="margin-top:6px">'+
           '<label>Conta<select name="conta_'+p.id+'" data-pend="'+p.id+'">'+
-            '<option value="pf"'+(p.origem!=="pj"?' selected':'')+'>CPF — Pessoal</option>'+
+            (p.origem==="cartao"?'<option value="cartao" selected>Cartão de crédito</option>':'')+
+            '<option value="pf"'+(p.origem==="pf"?' selected':'')+'>CPF — Pessoal</option>'+
             '<option value="pj"'+(p.origem==="pj"?' selected':'')+'>CNPJ — MEI</option>'+
             '<option value="descartar">Descartar</option></select></label>'+
           '<label>Categoria<select name="cat_'+p.id+'" id="pcat_'+p.id+'">'+
@@ -1558,8 +1578,8 @@
       if(usados.has(id)) return;                       // já entrou numa tentativa anterior
       const cat = f["cat_"+p.id] || sug[p.id].categoria;
       const vinc = acao==="pj" ? "PJ" : (cat===sug[p.id].categoria ? sug[p.id].vinculo : "PF");
-      dados.lancamentos.push({id:id,data:p.data,hist:p.hist,valor:+p.valor,doc:"",categoria:cat,
-        vinculo:vinc,obs:p.revisar?OBS_CONFERIR:"",origem:acao,notif:true});
+      dados.lancamentos.push({id:id,data:p.data,hist:p.hist,valor:+p.valor,doc:acao==="cartao"?docCartaoPend(p):"",categoria:cat,
+        vinculo:vinc,obs:p.revisar?OBS_CONFERIR:"",origem:acao,notif:true,...(acao==="cartao"?{av:p.data}:{})});
       usados.add(id); novos++; ultimo = p.data>ultimo?p.data:ultimo;
     });
     if(!marcar.length) return;
@@ -2216,12 +2236,40 @@
     let novos=0, repetidos=0, prontos=0;
     const mesesTocados = new Set();
     const casados = new Set();
+    let conferidos=0;
+    // compra que tinha entrado pelo aviso do celular: passa a ser a da fatura e guarda a categoria e a data da compra
+    const confere=(x,l)=>{
+      if(!x.notif) return;
+      delete x.notif; x.hist=l.hist; x.doc=l.doc; x.valor=l.valor;
+      x.obs=x.obs===OBS_CONFERIR?"":String(x.obs||"").replace(/^pelo celular( · )?/,"");
+      if(x.categoria==="Sem categoria"){ const c=classificar(l.hist,l.valor); if(l.valor<0){ x.categoria=c.categoria; x.vinculo=c.vinculo; } }
+      conferidos++;
+    };
 
+    let faltam=[];
     lancamentos.forEach(l=>{
       const k = l.data+"|"+l.valor.toFixed(2);
       const cand = livres.get(k)||[];
       const i = cand.findIndex(x=>parecido(x.hist,l.hist));
-      if(i>=0){ casados.add(cand[i]); cand.splice(i,1); repetidos++; return; }
+      if(i>=0){ const x=cand[i], cel=x.notif; casados.add(x); confere(x,l); cand.splice(i,1); if(!cel) repetidos++; return; }
+      faltam.push(l);
+    });
+    // A fatura e os prints podem trazer a compra com um dia de diferença, outro nome ou outro final de cartão. Para as que
+    // vieram pelo celular (l.av = data do aviso) o que vale é o valor e a data próxima: primeiro as de nome parecido,
+    // depois a compra parcelada (o aviso traz o total e a fatura, a 1ª parcela) e por fim só pelo valor.
+    const livreAv = l=>dados.lancamentos.filter(x=>x.origem==="cartao"&&x.av&&!casados.has(x)&&
+      difDiasPend(l.data,x.av)>=-1&&difDiasPend(l.data,x.av)<=4)
+      .sort((a,b)=>Math.abs(difDiasPend(l.data,a.av))-Math.abs(difDiasPend(l.data,b.av)));
+    const igual=(x,l)=>Math.abs(x.valor-l.valor)<0.005;
+    const parcela1=(x,l)=>{ const m=String(l.hist).match(/PARC\s+01\/(\d{2})/i), n=m?+m[1]:0; return n>1&&Math.abs(x.valor-n*l.valor)<=0.01*n+0.001; };
+    [(x,l)=>igual(x,l)&&lojaParecida(x.hist,l.hist), (x,l)=>x.notif&&parcela1(x,l)&&lojaParecida(x.hist,l.hist), (x,l)=>x.notif&&igual(x,l)].forEach(serve=>{
+      faltam=faltam.filter(l=>{
+        const x=livreAv(l).find(x=>serve(x,l)); if(!x) return true;
+        casados.add(x); if(x.notif) confere(x,l); else repetidos++;
+        return false;
+      });
+    });
+    faltam.forEach(l=>{
       const base = l.data+"|cartao|"+l.valor.toFixed(2)+"|"+l.hist.slice(0,42);
       let id = base, n = 2;
       while(idsUsados.has(id)) id = base+"#"+(n++);
@@ -2238,7 +2286,7 @@
       mesesTocados.add(l.data.slice(0,7));
     });
 
-    return {novos,repetidos,prontos,casados,mesesTocados};
+    return {novos,repetidos,conferidos,prontos,casados,mesesTocados};
   }
   /* ================= importação de prints da fatura do cartão (app do BB) — OCR no navegador ================= */
   const MESES_PT = {janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
@@ -2384,12 +2432,13 @@
         doc: it.final ? "Final "+it.final : cartaoPadrao});
     });
     if(!lancs.length){ avisar("Nada marcado para importar."); return; }
-    const {novos,repetidos,prontos,mesesTocados} = gravarComprasCartao(lancs);
+    const {novos,repetidos,conferidos,prontos,mesesTocados} = gravarComprasCartao(lancs);
     dados.lancamentos.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
     if(mesesTocados.size){ ui.mes=[...mesesTocados].sort().pop(); ui.view="mes"; }
     salvar(); render();
     avisar(novos+" lançamento"+(novos===1?"":"s")+" do cartão importado"+(novos===1?"":"s")+
            (novos?" · "+prontos+" já classificado"+(prontos===1?"":"s"):"")+
+           (conferidos?" · "+conferidos+" do celular conferida"+(conferidos===1?"":"s"):"")+
            (repetidos?" · "+repetidos+" já existia"+(repetidos===1?"":"m"):""));
   }
   /* ================= importação PDF da fatura do cartão — sem API ================= */
@@ -2533,13 +2582,14 @@
           proxFechamento: mProx ? dataBR(mProx[1]) : ""};
     }
 
-    const {novos,repetidos,prontos,casados,mesesTocados} = gravarComprasCartao(lancamentos);
+    const {novos,repetidos,conferidos,prontos,casados,mesesTocados} = gravarComprasCartao(lancamentos);
 
     dados.lancamentos.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
     if(mesesTocados.size){ ui.mes=[...mesesTocados].sort().pop(); ui.view="mes"; }
     salvar(); render();
     avisar(novos+" lançamento"+(novos===1?"":"s")+" do cartão importado"+(novos===1?"":"s")+
            (novos?" · "+prontos+" já classificado"+(prontos===1?"":"s"):"")+
+           (conferidos?" · "+conferidos+" do celular conferida"+(conferidos===1?"":"s"):"")+
            (repetidos?" · "+repetidos+" já existia"+(repetidos===1?"":"m"):"")+
            (ehAberta?" · fatura em aberto: R$ "+brl(somaAberta)+(pendTotal?" (+ R$ "+brl(pendTotal)+" em processamento)":""):""));
     try{ conciliarFatura(lancamentos,casados,{ehAberta:ehAberta,total:(!ehAberta&&mFecha&&dados.faturaFechada)?dados.faturaFechada.total:null,cartao:cartao}); }catch(e){ console.error(e); }
