@@ -35,7 +35,8 @@ Trabalho no PC: ver bicalho743/meu-enxoval-em-dia/docs/CLAUDE-NO-PC.md (guia de 
   categoria. A fatura pode mostrar outro final de cartão, por isso o final não entra na conferência. Estorno ou aviso diferente fica em "Pendentes do celular".
 - **Botão Preencher da Previsão:** sala vem da Previsão mais recente que a tenha; contador e mídia, do Fluxo CNPJ. Nenhum valor fica no código.
 - `lct-captura-notificacao` (direto do MacroDroid) segue publicada; o que ela marcar "conferir" fica no botão "Pendentes do celular".
-- **Instala como app** (Chrome: menu > Instalar app): `manifest.webmanifest` e `icones/`. Não há service worker de propósito: o Chrome não exige, e assim
+- **Instala como app** (Android, Chrome: menu > Instalar app; iPhone, Safari: Compartilhar > Adicionar à Tela de Início): `manifest.webmanifest`, `icones/` e as metas
+  do `<head>`. No iPhone o app instalado guarda o login separado do Safari: o primeiro acesso pede o Google de novo e os dados vêm da nuvem. Não há service worker de propósito: o Chrome não exige, e assim
   a versão publicada nunca fica presa em cache. O Financeiro do Solano mora no mesmo endereço (github.io) e o `sw.js` dele apaga os caches que não
   são dele; se um dia este app precisar de cache, combinar os nomes antes. Não mudar `start_url` nem `scope`: o app instalado perderia a ligação.
 - O resumo diário no WhatsApp depende do CallMeBot estar ativado.
