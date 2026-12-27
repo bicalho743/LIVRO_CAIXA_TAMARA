@@ -43,4 +43,7 @@ Trabalho no PC: ver bicalho743/meu-enxoval-em-dia/docs/CLAUDE-NO-PC.md (guia de 
   futura; com um mês escolhido, mostra o escolhido. Mesma conta do "Gastou no total" (compras do cartão na data da compra; sem pró-labore, fatura, aplicação e
   transferência entre contas). Pessoal e Negócio aparecem separados pela natureza (`ehNegocio`), e a mesma categoria nos dois lados vira duas linhas. O toque
   abre os lançamentos já filtrados (`ir({cat})`).
+- **Lançamentos no celular (até 700 px):** cada linha vira um cartão: data, nome inteiro (quebra a linha) e ×; embaixo, por onde foi pago e o valor. Tocar no
+  nome abre o campo para corrigir (`.desc-nome` / `.desc-campo`). Os títulos continuam ordenando. `verLista` leva a tela aos filtros ativos e às compras;
+  `.lanc-fim` garante altura para a lista curta subir até o topo. No computador nada muda.
 - O resumo diário no WhatsApp depende do CallMeBot estar ativado.
