@@ -39,4 +39,8 @@ Trabalho no PC: ver bicalho743/meu-enxoval-em-dia/docs/CLAUDE-NO-PC.md (guia de 
   do `<head>`. No iPhone o app instalado guarda o login separado do Safari: o primeiro acesso pede o Google de novo e os dados vêm da nuvem. Não há service worker de propósito: o Chrome não exige, e assim
   a versão publicada nunca fica presa em cache. O Financeiro do Solano mora no mesmo endereço (github.io) e o `sw.js` dele apaga os caches que não
   são dele; se um dia este app precisar de cache, combinar os nomes antes. Não mudar `start_url` nem `scope`: o app instalado perderia a ligação.
+- **Primeiro bloco da Visão geral (`mesGasto`):** o mês, quanto gastou e onde. Em "Todos os meses" mostra o mês atual, mesmo havendo lançamento com data
+  futura; com um mês escolhido, mostra o escolhido. Mesma conta do "Gastou no total" (compras do cartão na data da compra; sem pró-labore, fatura, aplicação e
+  transferência entre contas). Pessoal e Negócio aparecem separados pela natureza (`ehNegocio`), e a mesma categoria nos dois lados vira duas linhas. O toque
+  abre os lançamentos já filtrados (`ir({cat})`).
 - O resumo diário no WhatsApp depende do CallMeBot estar ativado.
