@@ -46,4 +46,8 @@ Trabalho no PC: ver bicalho743/meu-enxoval-em-dia/docs/CLAUDE-NO-PC.md (guia de 
 - **Lançamentos no celular (até 700 px):** cada linha vira um cartão: data, nome inteiro (quebra a linha) e ×; embaixo, por onde foi pago e o valor. Tocar no
   nome abre o campo para corrigir (`.desc-nome` / `.desc-campo`). Os títulos continuam ordenando. `verLista` leva a tela aos filtros ativos e às compras;
   `.lanc-fim` garante altura para a lista curta subir até o topo. No computador nada muda.
+- **Celular, como app instalado:** o bloco "celular, como app instalado" no fim do CSS vale até 700 px. Nenhuma tela pode ficar mais larga que o visor: quando isso
+  acontece o navegador alarga a página toda e corta a barra de baixo. Ao testar, compare `scrollWidth` com a largura do aparelho, e não com `innerWidth`, que
+  cresce junto. Tabela larga rola dentro da própria caixa. Letras a partir de 12 px e alvos de toque de uns 40 px. A Previsão vira cartões (nome, data e tipo, a pagar e
+  pago) e as Regras, duas linhas. `mostraAtiva` traz a aba ligada para a vista. Os rótulos da barra de baixo são os `.rot-curto`.
 - O resumo diário no WhatsApp depende do CallMeBot estar ativado.

@@ -1016,6 +1016,147 @@
     #tabelaLanc td.desc.editando .desc-campo{display:block;font-size:16px}
     #tabelaLanc tr.riscado .desc-nome{text-decoration:line-through}
   }
+
+  /* ================= celular, como app instalado (2026-12) =================
+     nada mais largo que a tela (senão o navegador alarga a página e corta a barra de baixo), letras a partir de 12 px, alvos de toque de uns 40 px */
+  .rot-curto{display:none}
+  .nav-grupo b{font-weight:inherit}
+  @media (max-width:1099px){   /* celular deitado e tablet: nada empurra a página para o lado */
+    .colunas{overflow-x:auto}
+    .dash-hoje:not(.um){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    #lc .dash-grid{grid-template-columns:minmax(0,1fr)}
+    #lc .dash-geral:not(.dash-hoje){grid-template-columns:repeat(3,minmax(0,1fr))}
+    #lc .dash-geral:not(.dash-hoje) .v{font-size:clamp(20px,2.7vw,28px)}
+    .dash-hoje:not(.um) .v{font-size:clamp(17px,2.5vw,26px)}
+  }
+  @media (max-width:860px){.dash-hoje:not(.um){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+  @media (max-width:700px){
+    html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--fundo,#F4F6FA)}
+    #lc{-webkit-tap-highlight-color:rgba(29,59,110,.12)}
+
+    /* cabeçalho, menus e abas */
+    #lc .acoes{position:relative}
+    #lc .menu-wrap{position:static}
+    #lc .menu,#lc .menu.menu-dir{left:0;right:auto;width:min(300px,100%)}
+    #lc .menu button{min-height:46px;font-size:15px}
+    #lc .bt,#lc .bt-exp,#lc .vistas button,#lc .fx-nav button,#lc .prev-meses button,#lc .dash-modo button,#lc .barra-fatura .bf-bt{min-height:42px;font-size:14px}
+    #lc #btLogout{min-height:42px;padding-left:14px;padding-right:14px}
+    #lc #contaTabs .conta-tab:not([hidden]){min-height:42px;font-size:14px}
+    #lc .periodo button{width:44px;height:44px;flex:none}
+    #lc .periodo select{height:44px}
+
+    /* barra de baixo: rótulos curtos, numa linha só */
+    #lc .nav-grupo{font-size:12px;white-space:nowrap;min-width:0}
+    #lc .nav-grupo .rot-longo{display:none}
+    #lc .nav-grupo .rot-curto{display:block}
+
+    /* campos e botões */
+    #lc .filtros input[type=search],#lc .filtros select,#lc .nova-regra input,#lc .nova-regra select,#lc .modal-caixa label input:not([type=radio]):not([type=checkbox]),#lc .modal-caixa select{min-height:44px;font-size:16px;max-width:100%}
+    #lc .filtros select{flex:1 1 40%}
+    #lc .modal-duo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+    #lc .modal-duo:has(select){grid-template-columns:minmax(0,1fr);gap:0}
+    #lc .modal-caixa label input[type=date]{padding-left:8px;padding-right:6px;font-size:15px!important}
+    #lc .modal-caixa{max-height:calc(100vh - 24px);overflow-y:auto;padding:20px 18px 16px}
+    #lc .modal-fundo{z-index:80;padding:12px}   /* por cima da barra de baixo */
+    #lc .campo,#lc .metas-tab input,#lc .ir-c .ir-in{min-height:40px;font-size:15px}
+    #lc .riscar,#lc .voltar,#lc .pv-pagar{width:38px;height:38px;font-size:17px}
+    #lc .apagar{width:38px;height:38px;font-size:20px;opacity:1;color:var(--tx3)}
+    #lc .chip{font-size:13.5px}
+    #lc .chip button{padding:8px 6px;margin:-4px -4px -4px 0;font-size:17px}
+    #lc .chip-limpar{font-size:13.5px;padding:10px 6px}
+    #lc .ver-mais{font-size:14px;padding-top:9px!important;padding-bottom:9px!important}
+
+    /* letras miúdas */
+    #lc .rot,#lc .tit-secao h3,#lc .bc-n,#lc .bf-rot,#lc .col-mes,#lc th{font-size:12px;letter-spacing:.03em}
+    #lc .sub,#lc .nota-linha,#lc .kpi-sub,#lc small,#lc .pc,#lc .dash-lin .pc,#lc .dre-hint{font-size:12.5px}
+    #lc .pago-com,#lc .selo{font-size:12px}
+
+    /* Visão geral: uma coluna que cabe na tela */
+    #lc .dash-geral:not(.dash-hoje){grid-template-columns:minmax(0,1fr)}
+    #lc .dash-geral:not(.dash-hoje) .v{font-size:22px}
+    #lc .dash-grid{grid-template-columns:minmax(0,1fr)}
+    #lc .dash-col{padding:16px}
+    #lc .dash-col h2{flex-wrap:wrap}
+    #lc .dash-kpis{grid-template-columns:minmax(0,1fr);gap:8px}
+    #lc .dash-kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:10px 14px}
+    #lc .dash-kpi .v{grid-column:2;grid-row:1/3;font-size:19px}
+    #lc .dash-kpi .kpi-sub{grid-column:1}
+    #lc .dash-lin{grid-template-columns:minmax(0,1fr) auto auto;min-height:42px}
+    #lc .dash-bloco h4{gap:10px}
+    #lc .dash-hoje:not(.um){grid-template-columns:repeat(2,minmax(0,1fr))}
+    #lc .dash-hoje:not(.um) .v{font-size:clamp(14px,4.7vw,22px)}
+    #lc .dash-hoje:not(.um) .g-num{padding:12px}
+    #lc .dash-mes{background:var(--sf)}
+    #lc .dash-mes th:first-child,#lc .dash-mes td:first-child{position:sticky;left:0;background:var(--sf);z-index:1}
+
+    /* Previsão: cada conta vira um cartão (nome | tipo e data | a pagar e pago) */
+    #lc .pv-contas{min-width:0;display:block}
+    #lc .pv-contas thead,#lc .pv-contas tbody{display:block}
+    #lc .pv-contas thead tr{display:flex;flex-wrap:wrap;gap:0 14px;padding:0 6px}
+    #lc .pv-contas thead .pv-ord:not(.on) .seta{display:none}
+    #lc .pv-contas thead th{border:0;padding:10px 0;background:none}
+    #lc .pv-contas thead th:last-child{display:none}
+    #lc .pv-contas tbody tr{display:grid;grid-template-columns:minmax(132px,1fr) minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:6px 6px 8px 12px;border-bottom:1px solid var(--bd)}
+    #lc .pv-contas tbody tr.pv-gl{box-shadow:inset 4px 0 0 var(--gc)}
+    #lc .pv-contas tbody tr.pv-gl.pv-vencida{box-shadow:inset 4px 0 0 #DC2626}
+    #lc .pv-contas tbody tr.pv-gl.pv-hoje{box-shadow:inset 4px 0 0 #D97706}
+    #lc .pv-contas tbody tr td{border:0;padding:0;box-shadow:none;min-width:0;width:auto}
+    #lc .pv-contas tr.pv-gl td:nth-child(2){grid-column:1/3;grid-row:1}
+    #lc .pv-contas tr.pv-gl td:nth-child(2) .campo{font-weight:600}
+    #lc .pv-contas tr.pv-gl td:nth-child(6){grid-column:3;grid-row:1;display:flex;gap:4px}
+    #lc .pv-contas tr.pv-gl td:nth-child(1){grid-column:1;grid-row:2}
+    #lc .pv-contas tr.pv-gl td:nth-child(3){grid-column:2/4;grid-row:2}
+    #lc .pv-contas tr.pv-gl td:nth-child(4){grid-column:1;grid-row:3}
+    #lc .pv-contas tr.pv-gl td:nth-child(5){grid-column:2/4;grid-row:3}
+    #lc .pv-contas tr.pv-gl td.valor::before{display:block;font:500 12px var(--sans);color:var(--tx3);text-align:left;padding-left:5px}
+    #lc .pv-contas tr.pv-gl td:nth-child(4)::before{content:"A pagar"}
+    #lc .pv-contas tr.pv-gl td:nth-child(5)::before{content:"Pago"}
+    #lc .pv-contas td.valor .campo{text-align:left;border-color:var(--bd);background:var(--sf);border-radius:8px}
+    #lc .pv-contas input[type=date].campo{font-size:14px;padding:4px 5px}
+    #lc .pv-contas .pv-tipo{min-height:40px;font-size:14px}
+    #lc .pv-contas tbody tr.pv-bloco{background:var(--gcl);padding:9px 10px 9px 12px;border-bottom:1px solid var(--gc);grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px;box-shadow:inset 4px 0 0 var(--gc)}
+    #lc .pv-contas tbody tr.pv-bloco td{background:none}
+    #lc .pv-contas tbody tr.pv-bloco td:last-child{display:none}
+    #lc .pv-tab:not(.pv-contas) col:last-child{width:88px!important}
+    #lc .pv-filtro button{min-height:40px}
+    #lc .pv-chip{min-height:38px;font-size:13px}
+    #lc .pv-grid{grid-template-columns:minmax(0,1fr)}
+
+    /* Fluxo CNPJ: a coluna dos nomes deixa ver os meses ao lado */
+    #lc .fx-tab td:first-child,#lc .fx-tab th:first-child{min-width:172px;max-width:172px}
+    #lc .fx-tab .fx-rot .campo{min-width:0;width:100%;font-size:13.5px;padding-left:2px;padding-right:2px}
+    #lc .fx-tab .fx-rot .apagar{display:none;flex:none;width:34px}   /* o × aparece ao tocar no nome */
+    #lc .fx-tab .fx-rot:focus-within .apagar{display:block;opacity:1}
+    #lc .fx-tab tr.fx-sub td:first-child,#lc .fx-tab tr.fx-t td:first-child,#lc .fx-tab tr.fx-r td:first-child{white-space:normal}
+    #lc .fx-gt{position:sticky;left:10px;display:inline-block}
+
+    /* Comparar meses, regras e Imposto de Renda */
+    #lc table.matriz{border-collapse:separate;border-spacing:0}
+    #lc table.matriz td:first-child,#lc table.matriz th:first-child{min-width:132px;max-width:150px;white-space:normal}
+    #lc .dv-cards{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+    #lc .colunas{overflow-x:auto}
+    #lc .coluna{flex:1 0 98px}
+    #lc .col-res{font-size:15px;white-space:nowrap}
+    #lc .regra{flex-wrap:wrap;gap:4px 8px;padding:10px 0}
+    #lc .regra-termo{flex:1 1 calc(100% - 60px);min-width:0;width:auto}
+    #lc .regra .apagar{order:1;margin-left:0!important}
+    #lc .regra .seta{display:none}
+    #lc .regra-cat{order:2;flex:1 1 130px;min-width:0;width:auto;font-size:14px}
+    #lc .regra-vinc{order:3;flex:0 0 104px;width:auto;font-size:14px}
+    #lc .regra>.sub{order:4}
+    #lc .nova-regra input,#lc .nova-regra select{flex:1 1 130px;min-width:0!important;max-width:100%!important}
+    #lc .nova-regra input{flex:1 1 100%}
+    #lc #rTermo{width:100%;min-width:0!important}
+    #lc #rTermo,#lc #rTermo~select{min-width:0!important;max-width:100%;min-height:42px;font-size:15px!important}
+    #lc .ir-card{padding:14px}
+    #lc .ir-card>.ir-tab{table-layout:fixed}
+    #lc .ir-card>.ir-tab>tbody>tr>td:last-child:not([colspan]){width:122px;font-size:16px}
+    #lc .ir-opts label{max-width:100%}
+    #lc .ir-sel{max-width:100%}
+    #lc .ir-cmp,#lc .ir-cmp tbody,#lc .ir-cmp tr{display:block;margin-left:0;margin-right:0}
+    #lc .ir-cmp td{display:block;margin-bottom:8px}
+  }
 </style>
 
 <div id="telaLogin">
@@ -1071,12 +1212,12 @@
   <!-- navegação: no computador, menu lateral com todas as telas; no tablet, 2 níveis no topo; no celular, seções na barra de baixo -->
   <aside class="lateral">
   <nav class="nav-grupos" id="navGrupos" aria-label="Seções">
-    <button class="nav-grupo ativa" data-grupo="geral"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Visão geral</button>
-    <button class="nav-grupo" data-grupo="dia"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Dia a dia</button>
+    <button class="nav-grupo ativa" data-grupo="geral"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><b class="rot-longo">Visão geral</b><b class="rot-curto">Início</b></button>
+    <button class="nav-grupo" data-grupo="dia"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><b class="rot-longo">Dia a dia</b><b class="rot-curto">Dia a dia</b></button>
     <button class="nav-mais" id="btLancarNav" aria-label="Novo lançamento"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="nav-grupo" data-grupo="plan"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>Planejamento</button>
-    <button class="nav-grupo" data-grupo="patri"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>Dívidas e IR</button>
-    <button class="nav-grupo" data-grupo="contas"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Conferir contas</button>
+    <button class="nav-grupo" data-grupo="plan"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><b class="rot-longo">Planejamento</b><b class="rot-curto">Planejar</b></button>
+    <button class="nav-grupo" data-grupo="patri"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><b class="rot-longo">Dívidas e IR</b><b class="rot-curto">Dívidas</b></button>
+    <button class="nav-grupo" data-grupo="contas"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b class="rot-longo">Conferir contas</b><b class="rot-curto">Conferir</b></button>
   </nav>
   <nav class="conta-tabs" id="contaTabs" aria-label="Telas da seção" hidden>
     <button class="conta-tab ativa" data-g="geral" data-conta="dash"><svg class="ic-nav" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Visão geral</button>
@@ -3625,7 +3766,7 @@
     };
     fx.linhas.forEach((l,i)=>{
       if(l.tipo==="g"){ fecha(); grupo={rot:l.rot, lado:l.lado, s:{}, ult:i};
-        h+='<tr class="fx-g '+l.lado+'"><td colspan="'+(ms.length+2)+'">'+(l.lado==="rec"?"▲ ":"▼ ")+esc(l.rot)+'</td></tr>'; return; }
+        h+='<tr class="fx-g '+l.lado+'"><td colspan="'+(ms.length+2)+'"><span class="fx-gt">'+(l.lado==="rec"?"▲ ":"▼ ")+esc(l.rot)+'</span></td></tr>'; return; }
       if(!grupo) grupo={rot:"", lado:l.lado, s:{}, ult:i};
       grupo.ult=i;
       ms.forEach(m=>{ const v=soma(l.v,m); grupo.s[m]=(grupo.s[m]||0)+v; tot[l.lado][m]=(tot[l.lado][m]||0)+v; });
@@ -5522,6 +5663,16 @@
     const d=+b.dataset.cxn;
     if(!d) cxMesAtual(c,true); else c.scrollBy({left:d*cxColuna(c),behavior:"smooth"});
   });
+  // celular: a aba ligada (e o mês mais novo do gráfico) já aparece, sem precisar arrastar para o lado
+  function mostraAtiva(){
+    if(window.innerWidth>700) return;
+    [["#contaTabs",".ativa"],["#abas .vistas",".on"],["#abas .prev-meses",".on"]].forEach(([c,a])=>{
+      const cx=document.querySelector(c), el=cx&&cx.querySelector(a); if(!el||cx.scrollWidth<=cx.clientWidth) return;
+      const r=el.getBoundingClientRect(), R=cx.getBoundingClientRect(); cx.scrollLeft+=r.left+r.width/2-R.left-R.width/2;
+    });
+    document.querySelectorAll("#corpo .colunas").forEach(c=>{ c.scrollLeft=c.scrollWidth; });
+  }
+  new MutationObserver(mostraAtiva).observe($("#corpo"),{childList:true});
   // depois de cada desenho da tela: prepara as caixas (uma vez só) e devolve a posição da rolagem
   new MutationObserver(()=>cxPreparar()).observe($("#corpo"),{childList:true});
   window.addEventListener("resize",cxAjustar);
