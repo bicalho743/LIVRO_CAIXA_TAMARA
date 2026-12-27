@@ -962,6 +962,29 @@
   .pv-filtro button.on{background:var(--sf);box-shadow:0 1px 2px rgba(0,0,0,.1);color:var(--ac)}
   .pv-filtro button.var.on{color:#1F4E8C}
   @media (max-width:700px){.pv-filtro{display:flex;overflow-x:auto}.pv-filtro button{padding:6px 9px}}
+
+  /* ================= tela inicial: o mês, quanto gastou e onde (2026-12) ================= */
+  .mes-gasto{background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sombra);margin-top:20px;padding:18px 22px 10px}
+  #lc .mes-gasto h2{font:700 20px/1.2 var(--sans);letter-spacing:-.01em;color:var(--tx)}
+  .mg-tot{margin:10px -10px 4px;padding:6px 10px;border-radius:8px}
+  .mg-tot .v{font:700 34px/1.15 var(--sans);letter-spacing:-.02em;color:var(--tx);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+  .mg-lados{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 -10px 10px}
+  .mg-lados>span{padding:4px 10px;border-radius:8px;font-size:14px;color:var(--tx2)}
+  .mg-lados b{font-weight:600;color:var(--tx);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+  .mg-lin{display:grid;grid-template-columns:minmax(0,1fr) auto 38px;gap:5px 10px;align-items:center;margin:0 -10px;padding:9px 10px;border-top:1px solid var(--bd2);border-radius:0}
+  button.mg-lin{width:calc(100% + 20px);background:none;border:0;border-top:1px solid var(--bd2);text-align:left;font-family:inherit}
+  .mg-lin .nm{display:flex;align-items:center;min-width:0;font-size:14.5px;color:var(--tx)}
+  .mg-lin .nm .ponto{flex:none}
+  .mg-lin .nm small{display:block;font-size:12px;color:var(--tx3)}
+  .mg-lin .vl{font-size:15.5px;font-weight:600;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;color:var(--tx)}
+  .mg-lin .pc{font-size:12px;color:var(--tx3);text-align:right}
+  .mg-lin .br{grid-column:1/-1;height:5px;background:var(--bd2);border-radius:3px;overflow:hidden}
+  .mg-lin .br i{display:block;height:100%;border-radius:3px}
+  .mes-gasto .ver-mais{padding:10px 0 8px}
+  @media (max-width:700px){
+    .mes-gasto{margin-top:14px;padding:14px 16px 6px}
+    .mg-tot .v{font-size:clamp(26px,8.6vw,34px)}
+  }
 </style>
 
 <div id="telaLogin">
@@ -1765,8 +1788,37 @@
         (historia?'<p class="g-hist">'+historia+'</p>':'')+
       '</section>' : "";
 
-    // ordem: previsão do mês e saldos nos bancos primeiro (o que fazer agora); depois os números do período
+    // primeiro bloco: o mês, quanto gastou e onde. Em "Todos os meses" mostra o mês atual; com um mês escolhido, mostra o escolhido.
+    // Mesma conta do "Gastou no total" (sem pró-labore); Pessoal e Negócio sempre pela natureza, e as linhas somam o total
+    function mesGasto(){
+      const TOPO=5, ym=ui.mes==="tudo"?mesAtual():ui.mes, por={}, lado={cpf:0,pj:0};
+      dados.lancamentos.forEach(l=>{
+        if(l.data.slice(0,7)!==ym||!valido(l)||l.categoria===CAT_PL||l.valor>=0) return;
+        const c=ehNegocio(l)?"pj":"cpf", k=c+"|"+l.categoria;
+        (por[k]=por[k]||{c,cat:l.categoria,v:0}).v-=l.valor; lado[c]-=l.valor;
+      });
+      const tot=lado.cpf+lado.pj, dois=lado.cpf>0&&lado.pj>0, NOME={cpf:"Pessoal",pj:"Negócio"};
+      const tudo=Object.values(por).sort((a,b)=>b.v-a.v);
+      const curto=tudo.length<=TOPO+1, it=curto||ui.dv_mes?tudo:tudo.slice(0,TOPO), resto=tudo.slice(it.length);
+      const pc=v=>Math.round(v/tot*100)+"%";
+      const link=(conta,cat,dica)=>' clic-card"'+ir({conta,mes:ym,tipo:"s",mov:"1",cat,dica});
+      const ladoHtml=c=>'<span class="'+(lado[c]>0?link(c,"","Ver os gastos: "+NOME[c]):'"')+'>'+NOME[c]+' <b>R$ '+brl(lado[c])+'</b></span>';
+      return '<section class="mes-gasto"><h2>'+cap(rotuloMes(ym))+(ym>mesAtual()?" (previsto)":"")+'</h2>'+
+        (!tudo.length?'<div class="dash-vazio">Nenhum gasto lançado neste mês.</div>':
+        '<div class="mg-tot'+link("todas","","Ver todos os gastos do mês")+'><span class="rot">Gastou no total</span><div class="v">R$ '+brl(tot)+'</div></div>'+
+        '<div class="mg-lados">'+ladoHtml("cpf")+ladoHtml("pj")+'</div>'+
+        it.map(x=>'<div class="mg-lin'+link(x.c,x.cat,"Ver os gastos de "+x.cat)+'><span class="nm">'+ponto(x.cat)+'<span>'+esc(x.cat)+(dois?'<small>'+NOME[x.c]+'</small>':'')+'</span></span>'+
+          '<span class="vl">'+brl(x.v)+'</span><span class="pc">'+pc(x.v)+'</span>'+
+          '<span class="br"><i style="width:'+Math.max(1,x.v/tudo[0].v*100).toFixed(1)+'%;background:'+cor(x.cat)+'"></i></span></div>').join("")+
+        (resto.length?'<button type="button" class="mg-lin clic-card" data-dver="dv_mes" title="Ver todas as categorias"><span class="nm">Ver outras '+resto.length+' categorias</span>'+
+          '<span class="vl">'+brl(resto.reduce((s,x)=>s+x.v,0))+'</span><span class="pc">'+pc(resto.reduce((s,x)=>s+x.v,0))+'</span></button>':"")+
+        (ui.dv_mes&&!curto?'<button type="button" class="ver-mais" data-dver="dv_mes">Mostrar menos</button>':""))+
+      '</section>';
+    }
+
+    // ordem: o mês com os gastos; previsão do mês e saldos nos bancos (o que fazer agora); depois os números do período
     $("#corpo").innerHTML=
+      (dados.lancamentos.length?mesGasto():"")+
       faixaPrevisao()+
       (dados.lancamentos.length?painelBancos():"")+
       barraFatura()+
@@ -5349,10 +5401,10 @@
   });
 
   /* ================= cartões clicáveis: cada número leva aos dados que o compõem ================= */
-  // o: {conta, mes, tipo ("e" entradas / "s" saídas / ""), mov ("1" só o que entra no total · "b" como no banco), origem, alvo (seletor), dica}
+  // o: {conta, mes, cat, tipo ("e" entradas / "s" saídas / ""), mov ("1" só o que entra no total · "b" como no banco), origem, alvo (seletor), dica}
   function ir(o){
     let a=' data-ir="1" role="button" tabindex="0" title="'+esc(o.dica||"Ver detalhes")+'"';
-    ["conta","mes","tipo","origem","alvo","pconta"].forEach(k=>{ if(o[k]!=null) a+=' data-ir-'+k+'="'+esc(o[k])+'"'; });
+    ["conta","mes","cat","tipo","origem","alvo","pconta"].forEach(k=>{ if(o[k]!=null) a+=' data-ir-'+k+'="'+esc(o[k])+'"'; });
     if(o.mov) a+=' data-ir-mov="'+esc(o.mov)+'"';
     return a;
   }
@@ -5363,7 +5415,7 @@
     if(d.irPconta) ui.prevConta=d.irPconta;
     if(d.irMes){ if(conta==="prev") ui.prevMes=d.irMes; else ui.mes=d.irMes; }
     if(lanc && d.irTipo!=null){
-      ui.view="mes"; ui.busca=""; ui.cat=""; ui.vinculo=""; ui.fat=""; ui.errada="";
+      ui.view="mes"; ui.busca=""; ui.cat=d.irCat||""; ui.vinculo=""; ui.fat=""; ui.errada="";
       ui.origem=d.irOrigem||""; ui.tipo=d.irTipo; ui.soMov=d.irMov||"";
     }
     render();
