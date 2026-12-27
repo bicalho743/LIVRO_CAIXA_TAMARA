@@ -985,6 +985,37 @@
     .mes-gasto{margin-top:14px;padding:14px 16px 6px}
     .mg-tot .v{font-size:clamp(26px,8.6vw,34px)}
   }
+
+  /* ================= lançamentos no celular: nome e valor inteiros (2026-12) =================
+     linha 1: data | nome (quebra a linha; tocar para corrigir) | ×   ·   linha 2: pago com | valor */
+  .desc-nome{display:none}
+  @media (max-width:700px){
+    .lanc-fim{min-height:calc(100vh - 88px)}   /* lista curta também consegue subir até o topo da tela */
+    #chips{scroll-margin-top:8px}
+    .filtros select{min-width:0;max-width:100%}   /* letra grande: a lista de categorias não alarga a página */
+    #lc .fx-caixa[data-cx=lanc]{min-height:0;overflow-x:hidden}
+    #tabelaLanc,#tabelaLanc thead,#tabelaLanc tbody{display:block}
+    #tabelaLanc thead{position:sticky;top:0;z-index:2;background:var(--sf2);border-bottom:1px solid var(--bd)}
+    #tabelaLanc thead tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:0 10px}
+    #tabelaLanc thead th{position:static!important;width:auto!important;padding:9px 0;overflow:visible;border:0!important;background:none}
+    #tabelaLanc thead th[data-sort=valor]{margin-left:auto}
+    #tabelaLanc thead th:last-child,#tabelaLanc .col-drag{display:none}
+    #tabelaLanc tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"data desc acao" "pago valor valor";
+      gap:4px 10px;align-items:center;padding:10px 10px 10px 12px;box-shadow:inset 3px 0 0 var(--c,transparent)}
+    #tabelaLanc tbody td{padding:0;overflow:visible;white-space:normal;box-shadow:none}
+    #tabelaLanc tbody td.data{grid-area:data;width:auto;align-self:start;padding:5px 0 0;white-space:nowrap}
+    #tabelaLanc tbody td.desc{grid-area:desc;min-width:0}
+    #tabelaLanc tbody td.pago{grid-area:pago;padding:0;white-space:nowrap}
+    #tabelaLanc tbody td.valor{grid-area:valor;width:auto;min-width:0}
+    #tabelaLanc tbody td.valor .campo{font-size:17px;font-weight:600;padding:2px 0}
+    #tabelaLanc tbody td.acao{grid-area:acao;align-self:start}
+    #tabelaLanc tbody td.vazio{grid-column:1/-1}
+    #lc .desc-nome{display:block;width:100%;padding:3px 0;border:0;background:none;text-align:left;font-size:15px;line-height:1.35;color:var(--tx);overflow-wrap:anywhere}
+    #tabelaLanc td.desc .desc-campo{display:none}
+    #tabelaLanc td.desc.editando .desc-nome{display:none}
+    #tabelaLanc td.desc.editando .desc-campo{display:block;font-size:16px}
+    #tabelaLanc tr.riscado .desc-nome{text-decoration:line-through}
+  }
 </style>
 
 <div id="telaLogin">
@@ -1847,7 +1878,7 @@
         if(alvo.startsWith("fat:")){ abrirFaturamento(alvo.slice(4)); return; }
         if(alvo.startsWith("metas:")){ const [,ct,ym]=alvo.split(":"); ui.conta=ct; ui.view="metas"; ui.mes=ym; render(); return; }
         ui.cat=""; ui.tipo=""; ui.origem=""; ui.soMov=""; ui.errada=true; irPara(alvo);
-        try{document.getElementById("tabelaLanc").scrollIntoView({behavior:"smooth",block:"start"});}catch(_){ } return; }
+        try{verLista(true);}catch(_){ } return; }
       const ds=e.target.closest("[data-dsep]");
       if(ds){ ui.dashSep=ds.dataset.dsep; renderDashboard(); return; }
       const ad=e.target.closest("[data-dadd]");
@@ -1857,7 +1888,7 @@
         const cat=ln.dataset.dcat, lado=ln.dataset.dconta, tipo=ln.dataset.dtipo;
         ui.origem=""; ui.cat=cat; ui.tipo=tipo; ui.soMov="1";
         irPara(ui.dashSep==="conta"?(lado==="pj"?"bpj":"bcpf"):(lado==="pj"?"pj":"cpf"));
-        try{ document.getElementById("tabelaLanc").scrollIntoView({behavior:"smooth",block:"start"}); }catch(_){}
+        try{ verLista(true); }catch(_){}
         avisar("Filtrando "+cat+". Para voltar, clique em Visão geral.");
       }
     };
@@ -2827,7 +2858,7 @@
     ui.busca=""; ui.cat=""; ui.tipo=""; ui.vinculo=""; ui.origem=""; ui.soMov=""; ui.fat=String(ano);
     ui.sortCol="valor"; ui.sortDir=1; // tabela mostra invertido: maior primeiro
     render();
-    try{ document.getElementById("tabelaLanc").scrollIntoView({behavior:"smooth",block:"start"}); }catch(_){}
+    try{ verLista(true); }catch(_){}
   }
   function filtrados(){
     const b=ui.busca.trim().toLowerCase();
@@ -4092,7 +4123,7 @@
         '<span class="conta" id="conta"></span>'+
         '<button class="bt-exp" id="btExpLanc" title="Baixa os lançamentos filtrados em planilha do Excel, com categoria e por onde foi pago">⤓ Exportar Excel</button>'+
       '</div>'+
-      '<div class="chips" id="chips"></div>'+
+      '<div class="lanc-fim"><div class="chips" id="chips"></div>'+
       '<div class="fx-caixa" data-cx="lanc"><table id="tabelaLanc"><thead><tr>'+
       ['data','hist','categoria','vinculo','origem','valor'].map((col,i)=>{
         const labs=['Data','Descrição','Categoria','Vínculo','Pago com','Valor'];
@@ -4108,7 +4139,7 @@
       '<tbody id="corpoTabela"></tbody></table></div>'+
 
       '<div class="rodape"><span>'+dados.lancamentos.length+' lançamentos guardados · '+meses.length+' '+
-        (meses.length===1?"mês":"meses")+' de histórico</span><span>Sua casa pronta para viver</span></div>';
+        (meses.length===1?"mês":"meses")+' de histórico</span><span>Sua casa pronta para viver</span></div></div>';
 
     tabela(); ligar();
   }
@@ -5176,7 +5207,7 @@
     tb.innerHTML = lista.map(l=>
       '<tr data-id="'+esc(l.id)+'" style="--c:'+cor(l.categoria)+'"'+(l.ignorado?' class="riscado"':(!ehMov(l)&&visaoNatureza()?' class="fora" title="Não conta como gasto"':""))+'>'+
         '<td class="data">'+l.data.slice(8)+"/"+l.data.slice(5,7)+'</td>'+
-        '<td><input class="campo desc-campo" data-c="hist" value="'+esc(l.hist)+'" title="'+esc(l.hist)+'"></td>'+
+        '<td class="desc"><button type="button" class="desc-nome" title="Tocar para corrigir o nome">'+esc(l.hist)+'</button><input class="campo desc-campo" data-c="hist" value="'+esc(l.hist)+'" title="'+esc(l.hist)+'"></td>'+
         '<td><select class="campo etiqueta" data-c="categoria" style="color:'+cor(l.categoria)+
             ';background:'+rgba(cor(l.categoria),.13)+';box-shadow:inset 0 0 0 1px '+rgba(cor(l.categoria),.3)+'">'+
           (catsParaVinculo(l.vinculo).includes(l.categoria)?catsParaVinculo(l.vinculo):[l.categoria].concat(catsParaVinculo(l.vinculo)))
@@ -5258,7 +5289,7 @@
       if(e.target.closest("[data-irmetas]")){ ui.view="metas"; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
       const er=e.target.closest("[data-errada]");
       if(er){ ui.errada=!ui.errada; ui.busca="";ui.cat="";ui.tipo="";ui.vinculo="";ui.origem="";ui.fat="";ui.soMov="";
-        render(); try{document.getElementById("tabelaLanc").scrollIntoView({behavior:"smooth",block:"start"});}catch(_){ } return; }
+        render(); try{verLista(true);}catch(_){ } return; }
       const fb=e.target.closest("[data-fat]");
       if(fb){ abrirFaturamento(fb.dataset.fat); return; }
       const vm=e.target.closest("[data-vermais]");
@@ -5266,7 +5297,7 @@
       const chip=e.target.closest("[data-chip]");
       if(chip){ const k=chip.dataset.chip;
         if(k==="*"){ ui.busca="";ui.cat="";ui.tipo="";ui.vinculo="";ui.origem="";ui.fat="";ui.errada="";ui.soMov=""; } else ui[k]="";
-        render(); try{document.getElementById("tabelaLanc").scrollIntoView({block:"start"});}catch(_){ } return; }
+        render(); try{verLista(false);}catch(_){ } return; }
       const th=e.target.closest("th[data-sort]"); if(!th||e.target.closest(".col-drag")) return;
       const col=th.dataset.sort;
       if(ui.sortCol===col) ui.sortDir*=-1; else{ui.sortCol=col;ui.sortDir=1;}
@@ -5333,8 +5364,14 @@
         if(novo!==l.valor){ l.valor=novo; salvar(); render(); }
       }
     });
+    // celular: o nome aparece inteiro; tocar nele abre o campo para corrigir, e ao sair volta ao texto
+    $("#corpoTabela").addEventListener("focusout",e=>{
+      const td=e.target.closest("td.desc.editando"); if(!td||!e.target.matches(".desc-campo")) return;
+      td.querySelector(".desc-nome").textContent=e.target.value; td.classList.remove("editando");
+    });
     $("#corpoTabela").addEventListener("click",e=>{
       const bt=e.target.closest("button"); if(!bt) return;
+      if(bt.classList.contains("desc-nome")){ const td=bt.parentNode; td.classList.add("editando"); td.querySelector(".desc-campo").focus(); return; }
       const tr=e.target.closest("tr"); const l=acharLanc(tr.dataset.id); if(!l) return;
       if(bt.dataset.c==="vinculo"){
         l.vinculo = l.vinculo==="PJ"?"PF":"PJ";
@@ -5390,8 +5427,7 @@
     ui.cat = ui.cat===cat ? "" : cat;
     ui.busca=""; ui.tipo=""; ui.vinculo=""; ui.fat=""; ui.errada=""; ui.soMov="";
     render();
-    try{const tb=document.getElementById("corpoTabela");
-      if(tb) tb.closest("table").scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}
+    try{verLista(true);}catch(e){}
   });
   $("#lc").addEventListener("keydown",e=>{
     if(e.key==="Enter"||e.key===" "){
@@ -5408,6 +5444,11 @@
     if(o.mov) a+=' data-ir-mov="'+esc(o.mov)+'"';
     return a;
   }
+  // leva a tela até a lista de lançamentos; no celular, mostra em cima só o que está filtrado e logo abaixo as compras
+  function verLista(suave){
+    const el=(innerWidth<=700&&document.getElementById("chips"))||document.getElementById("tabelaLanc");
+    if(el) el.scrollIntoView({behavior:suave?"smooth":"auto",block:"start"});
+  }
   function irPara(el){
     const d=el.dataset, conta=d.irConta||ui.conta;
     const lanc=["cpf","pj","bcpf","bpj","todas","cart"].includes(conta);
@@ -5423,7 +5464,7 @@
     const alvo=d.irAlvo||(lanc?"#tabelaLanc":null);
     setTimeout(()=>{
       const t=alvo&&document.querySelector(alvo);
-      if(t){ t.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(cxAjustar,500); }
+      if(t){ if(alvo==="#tabelaLanc") verLista(true); else t.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(cxAjustar,500); }
       else window.scrollTo({top:0,behavior:"smooth"});
     },40);
   }
@@ -5443,7 +5484,8 @@
     document.querySelectorAll("#corpo .fx-caixa[data-cx]").forEach(c=>{
       const topo=c.getBoundingClientRect().top, h=window.innerHeight;
       const livre = topo>=h-340 ? h-150 : h-Math.max(topo,0)-16;
-      c.style.maxHeight=Math.max(320,livre)+"px";
+      const barra = c.dataset.cx==="lanc"&&window.innerWidth<=700 ? 72 : 0;   // celular: a barra de baixo não cobre o fim da lista
+      c.style.maxHeight=Math.max(320,livre-barra)+"px";
     });
   }
   function cxPreparar(){
